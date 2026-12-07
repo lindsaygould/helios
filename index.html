@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,300&display=swap">
+<style>
+/* Dog-Ear, minimal portfolio mode */
+:root{--paper:#f6f5f1;--paper-deep:#ecebe5;--ink:#1b1b19;--muted:#5f5e58;--rule:#b3b1a8;--pen:#2b3f9e;--leaf:#2f6a3c;
+  --serif:Newsreader,Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--edge:clamp(18px,3.3vw,48px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--mono);-webkit-font-smoothing:antialiased}
+.micro{font-size:10px;line-height:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.wm{font-family:var(--serif);font-weight:300;font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--leaf)}
+.top,.foot{position:fixed;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;padding:26px var(--edge);z-index:2;pointer-events:none}
+.top{top:0}.foot{bottom:0;padding-top:0;padding-bottom:22px}
+.top .label{justify-self:center}.foot .r{justify-self:end}.foot .c{justify-self:center}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:78px var(--edge) 64px}
+svg{width:100%;height:100%;overflow:visible}
+:root{--graphite:#76746d;--graphite-soft:#a9a79f}
+.edge{stroke:var(--graphite);stroke-width:1;fill:none;stroke-linecap:round;opacity:.85;transition:stroke .25s,opacity .25s}
+.edge.ghost{stroke:var(--graphite-soft);stroke-width:.7;opacity:.55}
+.edge.cross{opacity:.75;stroke:var(--graphite);stroke-width:.9;stroke-dasharray:1.5 5}
+.pencil{filter:url(#pencil)}
+.node{cursor:pointer;outline:none}
+.node circle{transition:fill .25s,stroke .25s}
+.node.hub circle{fill:#45443f}
+.node.leaf circle{fill:var(--paper);stroke:var(--graphite);stroke-width:1}
+.node text{fill:var(--ink);transition:fill .25s,opacity .25s}
+.node.center text{font-family:var(--serif);font-weight:300;font-size:30px;letter-spacing:-.005em;text-transform:uppercase}
+.node.hub text{font-family:var(--mono);font-weight:400;font-size:12.5px;fill:#33322e}
+.node.leaf text{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;fill:#77756e}
+.node.link .arrow{font-family:var(--mono);font-weight:400;fill:var(--muted)}
+.node.link:hover text,.node.link:hover .arrow{fill:var(--pen)}
+.node.link:hover circle{fill:var(--pen);stroke:var(--pen)}
+.node.leaf text.as-written{text-transform:none;letter-spacing:.04em}
+svg.focus .edge{opacity:.12}
+svg.focus .edge.ghost.on{opacity:.4}
+svg.focus .node text{opacity:.28}
+svg.focus .edge.on{opacity:1;stroke:var(--pen)}
+svg.focus .node.on text{opacity:1}
+svg.focus .node.on.hub circle{fill:var(--pen)}
+svg.focus .node.on.leaf circle{stroke:var(--pen)}
+svg.focus .node.on.leaf text{fill:var(--pen)}
+.node:focus-visible text{text-decoration:underline;text-decoration-color:var(--pen)}
+@media (max-width:760px){
+  .top{grid-template-columns:1fr auto}
+  .foot{grid-template-columns:1fr 1fr}.foot .c{display:none}
+  main{display:block;overflow:auto;-webkit-overflow-scrolling:touch;padding:0}
+  svg{width:1040px;height:auto;max-width:none;margin:124px 24px 70px}
+  .hint{display:block!important}
+}
+.hint{display:none}
+
+main{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+/* the three views: interests, adjectives, identities */
+.views{pointer-events:auto;display:inline-flex;gap:.9em}
+.views button{all:unset;cursor:pointer;color:var(--rule);transition:color .2s}
+.views button:hover{color:var(--ink)}
+.views button[aria-pressed="true"]{color:var(--ink)}
+.views button:focus-visible{text-decoration:underline;text-decoration-color:var(--pen)}
+
+/* + in the corner, and the maker */
+.corner{pointer-events:auto;justify-self:end;all:unset;cursor:pointer;justify-self:end;font-family:var(--mono);font-size:18px;line-height:14px;color:var(--muted);padding:4px 2px;transition:color .2s}
+.corner:hover{color:var(--pen)}.corner:focus-visible{outline:1px solid var(--pen);outline-offset:3px}
+#close{display:none}body.making #close{display:block}body.making #plus{display:none}
+body.making .views{display:none}#mcat{display:none}body.making #mcat{display:inline}
+.picker,.toolbar{position:fixed;left:50%;transform:translateX(-50%);z-index:3}
+.picker{top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:22px;text-align:center}
+.picker h2{margin:0;font-family:var(--serif);font-weight:300;font-size:30px;letter-spacing:-.005em;text-transform:uppercase}
+.picker[hidden],.toolbar[hidden]{display:none}
+body:not(.making) .picker,body:not(.making) .toolbar{display:none}
+.field{all:unset;font-family:var(--mono);font-size:13px;color:var(--ink);border-bottom:1px solid var(--rule);padding:4px 2px;width:220px;text-align:center}
+.field::placeholder{color:var(--rule)}.field:focus{border-color:var(--pen)}
+.btn{all:unset;cursor:pointer;color:var(--muted);transition:color .2s}
+.btn:hover,.btn[aria-pressed="true"]{color:var(--ink)}.btn[aria-pressed="true"]{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--pen)}
+.btn:disabled{color:var(--rule);cursor:default}.btn:focus-visible{outline:1px solid var(--pen);outline-offset:3px}
+.toolbar{bottom:52px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:10px 16px;width:min(92vw,760px)}
+.toolbar .field{width:170px;text-align:left}
+.toolbar .hint{display:block;width:100%;text-align:center;color:var(--rule)}
+body.making main{position:fixed;inset:0;display:grid;padding:78px var(--edge) 130px;overflow:hidden}
+body.making svg{width:100%;height:100%;max-width:none;margin:0;touch-action:none}
+.node circle.grab{fill:transparent;stroke:none}
+body.making .node{cursor:grab}
+.hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer;pointer-events:stroke}
+.node.sel text{fill:var(--pen)!important}.node.sel circle:not(.grab){fill:var(--pen);stroke:var(--pen)}
+.edge.sel{stroke:var(--pen);opacity:1}
+@media (max-width:760px){
+  .field{font-size:16px}.toolbar{bottom:44px}
+  .top{grid-template-columns:1fr auto;row-gap:12px}.top .label{grid-column:1/-1;grid-row:2;justify-self:center}
+  /* phone: the canvas keeps its size; drag a word to move it, drag the paper to look around */
+  body.making main{display:block;overflow:auto;padding:0;touch-action:auto}
+  body.making svg{width:900px;height:auto;margin:110px 20px 190px;touch-action:auto}
+  body.making .node{touch-action:none}
+}
+
+/* Orbit */
+.otools{position:fixed;left:50%;transform:translateX(-50%);bottom:46px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(94vw,900px)}
+body:not(.orbiting) .otools{display:none}
+.orow,.opanel,.oline{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:8px 14px}
+.opanel{flex-direction:column;align-items:center;gap:8px}
+.otools .field{width:180px;text-align:left}
+.who{color:var(--ink)}.quiet{color:var(--rule)}
+.demo{color:var(--rule);font-size:9px}
+.demo select{all:unset;cursor:pointer;color:var(--muted);border-bottom:1px solid var(--rule);padding:0 2px}
+.ideas .btn{color:var(--muted)}.ideas .btn:hover{color:var(--pen)}
+body.orbiting main{position:fixed;inset:0;display:grid;padding:78px var(--edge) 170px;overflow:hidden}
+body.orbiting svg{width:100%;height:100%;max-width:none;margin:0}
+body.orbiting .node{touch-action:none}
+.ring{fill:none;stroke:var(--graphite);stroke-width:1;stroke-dasharray:2 6;stroke-linecap:round;opacity:.85}
+.clabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:#77756e;cursor:grab}
+.ocircle.sel .ring{stroke:var(--pen);opacity:1}.ocircle.sel .clabel{fill:var(--pen)}
+.handle{fill:var(--paper);stroke:var(--graphite);opacity:0;cursor:ew-resize;transition:opacity .2s}
+.ocircle:hover .handle,.ocircle.sel .handle{opacity:1}
+.node.pending circle{fill:var(--paper);stroke:var(--rule);stroke-width:1}.node.pending text{fill:var(--rule)}
+.aside{fill:var(--rule)}
+.cname{font-family:var(--serif);font-weight:300;font-size:22px;text-transform:uppercase;fill:var(--ink)}
+.cname.pen,.pen{fill:var(--pen)}
+.status{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:var(--muted)}
+.sharedrow,.sharedword{font-family:var(--mono);font-size:12px;letter-spacing:.08em;fill:var(--pen)}
+.sharedword{font-size:13px}
+.bignum{font-family:var(--serif);font-weight:300;font-size:120px;fill:var(--ink)}
+.odot{fill:#45443f}.odot.pen{fill:var(--pen)}
+.spark{font-family:var(--mono);font-size:14px;fill:var(--pen)}
+.node.lit circle{fill:var(--pen)}.node.lit text{fill:var(--pen)!important}
+.edge.litline{stroke:var(--pen);opacity:1}
+.node.dimmed text{fill:var(--rule)}.node.dimmed circle{fill:var(--rule)}
+.mword{cursor:pointer}
+.xcard{cursor:pointer}.xhit{fill:transparent}
+.xword{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;fill:#77756e}
+.xdot{fill:var(--paper);stroke:var(--graphite)}
+.xname{font-family:var(--serif);font-weight:300;font-size:22px;text-transform:uppercase;fill:var(--ink)}
+.xcard:hover .xname,.xcard.sel .xname{fill:var(--pen)}
+.status.pen{fill:var(--pen)}
+/* each page glows a little differently: everyone is their own sun */
+body{background:radial-gradient(120% 95% at 50% 52%,var(--glow,var(--paper)) 0%,var(--paper) 74%) fixed;transition:background-color .4s}
+body[data-view=interests]{--glow:#f4e7cf}
+body[data-view=adjectives]{--glow:#f5e3df}
+body[data-view=identities]{--glow:#e3ecdf}
+body[data-view=orbit]{--glow:#e0e6f1}
+body[data-view=make]{--glow:#ebe6f2}
+html{background:var(--paper)}
+/* adding is always in plain sight */
+.btn.primary{color:var(--ink);border:1px solid var(--ink);border-radius:999px;padding:3px 10px}
+.btn.primary:hover{color:var(--pen);border-color:var(--pen)}
+.vtools{position:fixed;left:50%;transform:translateX(-50%);bottom:46px;z-index:3;display:flex;gap:16px;align-items:baseline}
+body.making .vtools,body.orbiting .vtools{display:none}
+body:not(.making):not(.orbiting) main{padding-bottom:104px}
+.ghost{cursor:pointer}.ghost circle{fill:none;stroke:var(--muted);stroke-dasharray:2 3}
+.gplus{font-family:var(--mono);font-size:15px;fill:var(--muted)}.glabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:var(--muted)}
+.ghost text:not(.gplus){fill:var(--muted)}
+.ghost:hover circle{stroke:var(--pen)}.ghost:hover text{fill:var(--pen)!important}
+.node.guest circle:not(.grab){fill:var(--paper);stroke:var(--muted);stroke-dasharray:2 2}
+.vislabel{display:inline-block;min-width:90px;text-align:right}
+/* edit sessions */
+.editbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;display:none;align-items:baseline;gap:12px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+body.editing .editbar{display:flex}
+.editbar #ebl{color:var(--ink)}
+.editbar.dirty #ebd{color:var(--pen)}
+body.editing .views,body.editing #plus,body.editing .demo,body.editing .vtools{visibility:hidden}
+.leave{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(246,245,241,.72)}
+.leave[hidden]{display:none}
+.leavecard{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:26px 30px;text-align:center;max-width:360px}
+.leaveh{margin:0 0 6px;font-family:var(--serif);font-weight:300;font-size:24px;text-transform:uppercase}
+.leaverow{display:flex;justify-content:center;gap:14px;margin-top:16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:118px;z-index:6;background:var(--ink);color:var(--paper);border-radius:999px;padding:8px 16px;display:flex;gap:6px;align-items:baseline}
+.toast[hidden]{display:none}.toast .btn{color:var(--paper);text-decoration:underline}
+.sharename{font-family:var(--mono);font-size:11px;fill:var(--pen)}
+.otools .field.wide{width:300px}
+.linkshow{text-transform:none;letter-spacing:.02em}
+.node.leaf.link text .arrow{fill:var(--pen)}
+a .node.link:hover text{fill:var(--pen)}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+  @keyframes pop{0%{transform:scale(0)}60%{transform:scale(2.2)}100%{transform:scale(1)}}
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .fresh .edge{stroke-dasharray:600;animation:draw .7s ease-out both}
+  .fresh circle:not(.grab){transform-box:fill-box;transform-origin:center;animation:pop .55s .45s both}
+  .fresh text{transform-box:fill-box;animation:rise .45s .6s both}
+}
+@media (max-width:760px){
+  .otools{bottom:40px}
+  body.orbiting main{display:block;overflow:auto;padding:0}
+  body.orbiting svg{width:900px;height:auto;margin:110px 20px 260px}
+}
+</style>
+</head>
+<body>
+<header class="top"><span class="wm">Sol</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Make your own" title="Make your own">+</button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
+<main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lindsay Gould, as a web"></svg></main>
+
+<div class="picker" hidden>
+  <h2>Make your own</h2>
+  <input class="field" id="mname" placeholder="Your name" maxlength="40" autocomplete="off">
+  <span class="micro">( <button class="btn" data-cat="interests">Planets</button> · <button class="btn" data-cat="adjectives">Adjectives</button> · <button class="btn" data-cat="identities">Elements</button> )</span>
+</div>
+<div class="toolbar micro" hidden>
+  <input class="field" id="mword" placeholder="Add a word" maxlength="40" autocomplete="off">
+  <button class="btn" id="madd">Add</button>
+  <button class="btn" id="mrename">Rename</button>
+  <span>·</span>
+  <button class="btn" data-tool="move" aria-pressed="true">Move</button>
+  <button class="btn" data-tool="line">Line</button>
+  <button class="btn" data-tool="dash">Dashed</button>
+  <span>·</span>
+  <button class="btn" id="mremove">Remove</button>
+  <button class="btn" id="mreset">Start over</button>
+  <span class="hint">Drag to move · pick Line or Dashed, then tap two words</span>
+</div>
+
+<div class="otools micro">
+  <div class="orow" id="orow"></div>
+  <div class="opanel" id="opanel"></div>
+  <div class="orow demo"><span>Prototype · sample people · viewing as</span><select id="oas" aria-label="Viewing as"></select><button class="btn" id="oreset" type="button">Reset</button></div>
+</div>
+
+<div class="vtools micro"><button class="btn primary" id="vadd" type="button">+ Add</button><button class="btn" id="vedit" type="button">Edit</button></div>
+
+<div class="editbar micro" id="editbar"><span id="ebl"></span> <span id="ebd" class="quiet"></span><button class="btn" id="ebx" type="button">Discard</button><button class="btn primary" id="ebs" type="button">Save</button></div>
+<div class="leave" id="leave" hidden role="dialog" aria-modal="true" aria-labelledby="lvt"><div class="leavecard"><p class="leaveh" id="lvt">Save your changes?</p><p class="micro quiet">You have edits that haven't been saved.</p><div class="micro leaverow"><button class="btn primary" id="lvs" type="button">Save</button><button class="btn" id="lvd" type="button">Discard</button><button class="btn" id="lvk" type="button">Keep editing</button></div></div></div>
+<div class="toast micro" id="toast" hidden role="status"></div>
+<footer class="foot"><span class="micro" id="count"></span><span class="micro c"></span><span class="micro r">© 2026 Lindsay Gould</span></footer>
+<script>
+{
+const VIEWS = {"interests": {"nodes": [{"id": "me", "label": "Lindsay Gould", "kind": "center", "x": 760, "y": 470}, {"id": "photo", "label": "Photography", "kind": "hub", "x": 430, "y": 530}, {"id": "art", "label": "Art", "kind": "hub", "x": 460, "y": 350}, {"id": "music", "label": "Music", "kind": "hub", "x": 240, "y": 255}, {"id": "mind", "label": "Mind", "kind": "hub", "x": 640, "y": 245}, {"id": "disc", "label": "Disconnecting", "kind": "hub", "x": 855, "y": 225}, {"id": "well", "label": "Health and wellness", "kind": "hub", "x": 1090, "y": 320}, {"id": "out", "label": "Outdoors", "kind": "hub", "x": 1150, "y": 530}, {"id": "meals", "label": "Good meals", "kind": "hub", "x": 1000, "y": 675}, {"id": "dogs", "label": "Dogs", "kind": "hub", "x": 780, "y": 710}, {"id": "tech", "label": "Tech", "kind": "hub", "x": 545, "y": 680}, {"id": "Film", "label": "Film", "kind": "leaf", "x": 240, "y": 555, "anchor": "end"}, {"id": "Digital", "label": "Digital", "kind": "leaf", "x": 280, "y": 635, "anchor": "end"}, {"id": "Hi-fi audio", "label": "Hi-fi audio", "kind": "leaf", "x": 60, "y": 185, "anchor": "end"}, {"id": "Live music", "label": "Live music", "kind": "leaf", "x": 35, "y": 265, "anchor": "end"}, {"id": "Vinyl", "label": "Vinyl", "kind": "leaf", "x": 70, "y": 345, "anchor": "end"}, {"id": "Neuroscience", "label": "Neuroscience", "kind": "leaf", "x": 420, "y": 170, "anchor": "end"}, {"id": "Mental health", "label": "Mental health", "kind": "leaf", "x": 525, "y": 120, "anchor": "end"}, {"id": "Reading", "label": "Reading", "kind": "leaf", "x": 665, "y": 105, "anchor": "middle-up"}, {"id": "Meditation", "label": "Meditation", "kind": "leaf", "x": 860, "y": 85, "anchor": "middle-up"}, {"id": "Buddhism", "label": "Buddhism", "kind": "leaf", "x": 1020, "y": 40, "anchor": "start"}, {"id": "Hot yoga", "label": "Hot yoga", "kind": "leaf", "x": 1260, "y": 215, "anchor": "start"}, {"id": "Soccer", "label": "Soccer", "kind": "leaf", "x": 1305, "y": 300, "anchor": "start"}, {"id": "Backpacking", "label": "Backpacking", "kind": "leaf", "x": 1360, "y": 435, "anchor": "start"}, {"id": "Mountains", "label": "Mountains", "kind": "leaf", "x": 1380, "y": 505, "anchor": "start"}, {"id": "Beach", "label": "Beach", "kind": "leaf", "x": 1365, "y": 580, "anchor": "start"}, {"id": "Water sports", "label": "Water sports", "kind": "leaf", "x": 1330, "y": 655, "anchor": "start"}, {"id": "Kona", "label": "Kona", "kind": "leaf", "x": 795, "y": 820, "anchor": "middle-down"}, {"id": "travel", "label": "Travel", "kind": "hub", "x": 625, "y": 590}, {"id": "Writing", "label": "Writing", "kind": "leaf", "x": 460, "y": 15, "anchor": "middle-up"}, {"id": "Quotes", "label": "Quotes", "kind": "leaf", "x": 680, "y": 0, "anchor": "middle-up"}, {"id": "Product", "label": "Product", "kind": "leaf", "x": 370, "y": 755, "anchor": "end"}, {"id": "Projects", "label": "Projects", "kind": "leaf", "x": 490, "y": 805, "anchor": "middle-down"}, {"id": "Software design", "label": "Software design", "kind": "leaf", "x": 640, "y": 805, "anchor": "middle-down"}], "edges": [["me", "photo", "spoke"], ["me", "art", "spoke"], ["me", "mind", "spoke"], ["me", "disc", "spoke"], ["me", "well", "spoke"], ["me", "out", "spoke"], ["me", "meals", "spoke"], ["me", "dogs", "spoke"], ["me", "tech", "spoke"], ["me", "travel", "spoke"], ["art", "music", "leaf"], ["photo", "Film", "leaf"], ["photo", "Digital", "leaf"], ["music", "Hi-fi audio", "leaf"], ["music", "Live music", "leaf"], ["music", "Vinyl", "leaf"], ["mind", "Neuroscience", "leaf"], ["mind", "Mental health", "leaf"], ["mind", "Reading", "leaf"], ["disc", "Meditation", "leaf"], ["mind", "Meditation", "leaf"], ["well", "Meditation", "leaf"], ["Meditation", "Buddhism", "leaf"], ["well", "Hot yoga", "leaf"], ["well", "Soccer", "leaf"], ["out", "Backpacking", "leaf"], ["out", "Mountains", "leaf"], ["out", "Beach", "leaf"], ["out", "Water sports", "leaf"], ["dogs", "Kona", "leaf"], ["tech", "Product", "leaf"], ["tech", "Projects", "leaf"], ["tech", "Software design", "leaf"], ["photo", "art", "cross"], ["Reading", "disc", "cross"], ["Mental health", "well", "cross"], ["Soccer", "out", "cross"], ["Backpacking", "Mountains", "cross"], ["Reading", "Writing", "leaf"], ["Reading", "Quotes", "leaf"], ["Writing", "Quotes", "cross"], ["art", "Writing", "cross"], ["travel", "photo", "cross"], ["travel", "meals", "cross"], ["travel", "out", "cross"]]}, "adjectives": {"nodes": [{"id": "me", "label": "Lindsay Gould", "kind": "center", "x": 760, "y": 470}, {"id": "Creative", "label": "Creative", "kind": "leaf", "x": 760, "y": 235}, {"id": "Committed", "label": "Committed", "kind": "leaf", "x": 884, "y": 132}, {"id": "Collaborative", "label": "Collaborative", "kind": "leaf", "x": 915, "y": 266}, {"id": "Thoughtful", "label": "Thoughtful", "kind": "leaf", "x": 1099, "y": 223}, {"id": "Adventurous", "label": "Adventurous", "kind": "leaf", "x": 1028, "y": 352}, {"id": "Imaginative", "label": "Imaginative", "kind": "leaf", "x": 1224, "y": 379}, {"id": "Intuitive", "label": "Intuitive", "kind": "leaf", "x": 1070, "y": 470}, {"id": "Driven", "label": "Driven", "kind": "leaf", "x": 1224, "y": 561}, {"id": "Spirited", "label": "Spirited", "kind": "leaf", "x": 1028, "y": 588}, {"id": "Connective", "label": "Connective", "kind": "leaf", "x": 1099, "y": 717}, {"id": "Inventive", "label": "Inventive", "kind": "leaf", "x": 915, "y": 674}, {"id": "Perceptive", "label": "Perceptive", "kind": "leaf", "x": 884, "y": 808}, {"id": "Ambitious", "label": "Ambitious", "kind": "leaf", "x": 760, "y": 705}, {"id": "Playful", "label": "Playful", "kind": "leaf", "x": 636, "y": 808}, {"id": "Loyal", "label": "Loyal", "kind": "leaf", "x": 605, "y": 674}, {"id": "Crafty", "label": "Crafty", "kind": "leaf", "x": 421, "y": 717}, {"id": "Intentional", "label": "Intentional", "kind": "leaf", "x": 492, "y": 588}, {"id": "Open", "label": "Open", "kind": "leaf", "x": 296, "y": 561}, {"id": "Sincere", "label": "Sincere", "kind": "leaf", "x": 450, "y": 470}, {"id": "Visual", "label": "Visual", "kind": "leaf", "x": 296, "y": 379}, {"id": "Disciplined", "label": "Disciplined", "kind": "leaf", "x": 492, "y": 352}, {"id": "Optimistic", "label": "Optimistic", "kind": "leaf", "x": 421, "y": 223}, {"id": "Grateful", "label": "Grateful", "kind": "leaf", "x": 605, "y": 266}, {"id": "Organized", "label": "Organized", "kind": "leaf", "x": 636, "y": 132}], "edges": [["me", "Creative", "leaf"], ["me", "Committed", "leaf"], ["me", "Collaborative", "leaf"], ["me", "Thoughtful", "leaf"], ["me", "Adventurous", "leaf"], ["me", "Imaginative", "leaf"], ["me", "Intuitive", "leaf"], ["me", "Driven", "leaf"], ["me", "Spirited", "leaf"], ["me", "Connective", "leaf"], ["me", "Inventive", "leaf"], ["me", "Perceptive", "leaf"], ["me", "Ambitious", "leaf"], ["me", "Playful", "leaf"], ["me", "Loyal", "leaf"], ["me", "Crafty", "leaf"], ["me", "Intentional", "leaf"], ["me", "Open", "leaf"], ["me", "Sincere", "leaf"], ["me", "Visual", "leaf"], ["me", "Disciplined", "leaf"], ["me", "Optimistic", "leaf"], ["me", "Grateful", "leaf"], ["me", "Organized", "leaf"]]}, "identities": {"nodes": [{"id": "me", "label": "Lindsay Gould", "kind": "center", "x": 760, "y": 470}, {"id": "Creator", "label": "Creator", "kind": "hub", "x": 460, "y": 300}, {"id": "Athlete", "label": "Athlete", "kind": "hub", "x": 1080, "y": 300}, {"id": "Player", "label": "Player", "kind": "leaf", "x": 1240, "y": 175, "anchor": "start"}, {"id": "Teammate", "label": "Teammate", "kind": "leaf", "x": 1280, "y": 390, "anchor": "start"}, {"id": "Colleague", "label": "Colleague", "kind": "hub", "x": 1060, "y": 650}, {"id": "Friend", "label": "Friend", "kind": "hub", "x": 760, "y": 720}, {"id": "Sister", "label": "Sister", "kind": "hub", "x": 470, "y": 650}, {"id": "Daughter", "label": "Daughter", "kind": "hub", "x": 400, "y": 470}], "edges": [["me", "Creator", "spoke"], ["me", "Athlete", "spoke"], ["me", "Colleague", "spoke"], ["me", "Friend", "spoke"], ["me", "Sister", "spoke"], ["me", "Daughter", "spoke"], ["Athlete", "Player", "leaf"], ["Athlete", "Teammate", "leaf"], ["Teammate", "Colleague", "cross"]]}};
+const CATS = { interests: 'Planets', adjectives: 'Adjectives', identities: 'Elements' };
+const svg = document.getElementById('web'), NS = 'http://www.w3.org/2000/svg';
+const DEFS = `<defs><filter id="pencil" x="-2%" y="-2%" width="104%" height="104%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="wob"/>
+  <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
+  <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="grain"/>
+  <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.4" result="tooth"/>
+  <feComposite in="drawn" in2="tooth" operator="in"/>
+</filter></defs>`;
+const el = (t, a = {}, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+const tilt = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 997; return (h % 25 - 12) / 10; };
+const $ = q => document.querySelector(q);
+let byId = {}, pinned = null, view = 'interests';
+
+// ---- drawing, shared by Lindsay's webs and anyone's own ----
+function draw(G, hitLines){
+  byId = Object.fromEntries(G.nodes.map(n => [n.id, n]));
+  const me = byId.me;
+  svg.innerHTML = DEFS;
+  // lines first, gently curved so the web reads as drawn rather than plotted
+  const gE = el('g', { class: 'pencil' }), gH = el('g');
+  G.edges.forEach(([a, b, kind], i) => {
+    let A = byId[a], B = byId[b];
+    if (!A || !B) return;
+    // spokes start at the edge of the name, not through it
+    if (a === 'me' || b === 'me') {
+      if (b === 'me') [A, B] = [B, A];
+      const ang = Math.atan2(B.y - A.y, B.x - A.x), rx = Math.max(60, A.label.length * 11.5), ry = 30;
+      const k = 1 / Math.sqrt((Math.cos(ang) / rx) ** 2 + (Math.sin(ang) / ry) ** 2);
+      A = { x: A.x + Math.cos(ang) * k, y: A.y + Math.sin(ang) * k };
+    }
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y;
+    const bend = kind === 'cross' ? .22 : .06, s = i % 2 ? 1 : -1;
+    const cx = mx - dy * bend * s, cy = my + dx * bend * s, d = `M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`;
+    const p = el('path', { d, class: 'edge ' + kind }, gE);
+    p.dataset.a = a; p.dataset.b = b; p.dataset.i = i;
+    // a second, fainter pass a hair off the first, as a hand would draw it
+    if (kind !== 'cross') {
+      const j = (i * 7 % 5) - 2;
+      const q = el('path', { d: `M${A.x + j * .4},${A.y - j * .3} Q${cx + j * 1.6},${cy - j * 1.2} ${B.x - j * .3},${B.y + j * .4}`, class: 'edge ghost ' + kind }, gE);
+      q.dataset.a = a; q.dataset.b = b; q.dataset.i = i;
+    }
+    if (hitLines) el('path', { d, class: 'hit', 'data-i': i }, gH);
+  });
+  // nodes, labels placed outward from the name
+  const gN = el('g');
+  G.nodes.forEach(n => {
+    const g = el('g', { class: 'node ' + n.kind, tabindex: 0, role: 'button', 'aria-label': n.label }, gN);
+    g.dataset.id = n.id;
+    if (n.kind === 'center') { el('text', { x: n.x, y: n.y + 10, 'text-anchor': 'middle' }, g).textContent = n.label; return; }
+    el('circle', { cx: n.x, cy: n.y, r: n.kind === 'hub' ? 3.6 : 3.2, class: 'pencil' }, g);
+    if (hitLines) el('circle', { cx: n.x, cy: n.y, r: 16, class: 'grab' }, g);
+    const off = 12; let anchor, tx, ty;
+    if (n.anchor) {
+      const a = n.anchor;
+      anchor = a.startsWith('middle') ? 'middle' : a;
+      tx = n.x + (a === 'start' ? off : a === 'end' ? -off : 0);
+      ty = n.y + (a === 'middle-up' ? -off : a === 'middle-down' ? off + 8 : 4);
+    } else {
+      const ang = Math.atan2(n.y - me.y, n.x - me.x), c = Math.cos(ang), s = Math.sin(ang);
+      anchor = c > .35 ? 'start' : c < -.35 ? 'end' : 'middle';
+      tx = n.x + (anchor === 'start' ? off : anchor === 'end' ? -off : 0);
+      ty = n.y + (anchor === 'middle' ? (s < 0 ? -off : off + 8) : 4);
+    }
+    const holder = n.href ? el('a', { href: n.href, target: '_blank', rel: 'noopener noreferrer' }, g) : g;
+    const t = el('text', { x: tx, y: ty, 'text-anchor': anchor, transform: `rotate(${tilt(n.label)} ${tx} ${ty})` }, holder);
+    t.textContent = n.label;
+    if (n.href) { g.classList.add('link'); const ar = document.createElementNS(NS, 'tspan'); ar.setAttribute('class', 'arrow'); ar.textContent = ' ↗'; t.appendChild(ar); }
+  });
+  document.getElementById('count').textContent = `( ${String(G.nodes.length - 1).padStart(2, '0')} )`;
+}
+
+// ---- Lindsay's three webs ----
+// what she adds, removes or links in her profile shows here too
+const KEYOF = { interests: 'interests', adjectives: 'light', identities: 'core' };
+function newSpot(nodes, k){
+  let j = k, a, px, py;
+  do { a = -Math.PI / 2 + (j + .5) * 2.39996; px = Math.round(760 + Math.cos(a) * 640); py = Math.round(470 + Math.sin(a) * 470); j++; }
+  while (nodes.some(n => Math.hypot(n.x - px, (n.y - py) * 1.6) < 150) && j < k + 60);
+  return [px, py];
+}
+function withEdits(name){
+  const base = VIEWS[name];
+  let P = null; try { P = (typeof O !== 'undefined' && O) || JSON.parse(localStorage.getItem('lg-orbit-demo')); } catch (e) {}
+  if (!P || P.v !== 2 || !P.people || !P.people.lindsay) return base;
+  const key = KEYOF[name], list = P.people.lindsay[key] || [], links = P.people.lindsay.links || {};
+  const want = new Set(list.map(x => x.toLowerCase()));
+  const nodes = base.nodes.filter(n => n.id === 'me' || want.has(n.label.toLowerCase())).map(n => ({ ...n, href: links[key + '|' + n.label.toLowerCase()] || undefined }));
+  const keep = new Set(nodes.map(n => n.id));
+  const edges = base.edges.filter(([a, b]) => keep.has(a) && keep.has(b));
+  const have = new Set(nodes.map(n => n.label.toLowerCase()));
+  list.filter(x => !have.has(x.toLowerCase())).forEach((x, k) => {
+    // new words go round the outside, at the first spot clear of everything already drawn
+    const [px, py] = newSpot(nodes, k), id = 'new-' + k;
+    nodes.push({ id, label: x, kind: 'leaf', x: px, y: py, href: links[key + '|' + x.toLowerCase()] || undefined });
+    edges.push(['me', id, 'leaf']);
+  });
+  return { nodes, edges };
+}
+function render(name){
+  view = name; pinned = null;
+  document.body.classList.remove('making', 'orbiting');
+  document.body.dataset.view = name;
+  svg.classList.remove('focus');
+  svg.setAttribute('viewBox', '60 70 1180 830');
+  draw(withEdits(name), false);
+  // fit the drawing to the window
+  { const bb = svg.getBBox(), p = 16; svg.setAttribute('viewBox', `${bb.x - p} ${bb.y - p} ${bb.width + 2 * p} ${bb.height + 2 * p}`); }
+  svg.querySelectorAll('.node').forEach(g => {
+    g.addEventListener('mouseenter', () => { if (!pinned) focus(g.dataset.id); });
+    g.addEventListener('mouseleave', () => { if (!pinned) focus(null); });
+    g.addEventListener('click', e => { const n = byId[g.dataset.id]; if (n.href && e.target.closest('a')) return; e.stopPropagation(); pinned = pinned === g.dataset.id ? null : g.dataset.id; focus(pinned); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new Event('click')); } });
+  });
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === name)));
+  // start a phone on the name
+  const main = $('main');
+  if (main.scrollWidth > main.clientWidth) { main.scrollLeft = (main.scrollWidth - main.clientWidth) / 2; main.scrollTop = (main.scrollHeight - main.clientHeight) / 2; }
+}
+// focus one word: itself, its neighbours and the lines between come forward in pen
+function focus(id){
+  if (!id) { svg.classList.remove('focus'); svg.querySelectorAll('.on').forEach(x => x.classList.remove('on')); return; }
+  const keep = new Set([id]);
+  svg.querySelectorAll('.edge').forEach(p => {
+    const hit = p.dataset.a === id || p.dataset.b === id;
+    p.classList.toggle('on', hit);
+    if (hit) { keep.add(p.dataset.a); keep.add(p.dataset.b); }
+  });
+  svg.querySelectorAll('.node').forEach(g => g.classList.toggle('on', keep.has(g.dataset.id)));
+  svg.classList.add('focus');
+}
+document.addEventListener('click', () => { if (document.body.classList.contains('making')) return; pinned = null; focus(null); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.body.classList.contains('making')) { pinned = null; focus(null); } });
+
+// ---- make your own: plain rules, nothing guessed ----
+const KEY = 'lg-web-make', W = 1520, H = 900, CX = 760, CY = 450;
+let M = null, sel = null, selEdge = null, tool = 'move', from = null, drag = null;
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) {} };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function openMaker(){
+  document.body.classList.remove('orbiting'); document.body.classList.add('making'); document.body.dataset.view = 'make';
+  pinned = null; svg.classList.remove('focus');
+  M = M || load();
+  if (!M) { svg.innerHTML = ''; $('.picker').hidden = false; $('.toolbar').hidden = true; $('#mcat').textContent = ''; document.getElementById('count').textContent = ''; $('#mname').focus(); return; }
+  $('.picker').hidden = true; $('.toolbar').hidden = false;
+  $('#mcat').textContent = `( ${CATS[M.cat]} )`;
+  paint();
+  const main = $('main');
+  if (main.scrollWidth > main.clientWidth) { main.scrollLeft = (main.scrollWidth - main.clientWidth) / 2; main.scrollTop = (main.scrollHeight - main.clientHeight) / 2; }
+}
+function begin(cat){
+  const name = $('#mname').value.trim() || $('#mname').placeholder;
+  M = { cat, n: 0, nodes: [{ id: 'me', label: name, x: CX, y: CY }], edges: [] };
+  save(); sel = selEdge = from = null; setTool('move'); openMaker(); $('#mword').focus();
+}
+// what each word looks like follows from its lines: tied straight to the name with a solid line = main
+function shaped(){
+  const main = new Set(M.edges.filter(e => e[2] === 'line' && (e[0] === 'me' || e[1] === 'me')).map(e => e[0] === 'me' ? e[1] : e[0]));
+  return {
+    nodes: M.nodes.map(n => ({ ...n, kind: n.id === 'me' ? 'center' : main.has(n.id) ? 'hub' : 'leaf' })),
+    edges: M.edges.map(([a, b, k]) => [a, b, k === 'dash' ? 'cross' : (a === 'me' || b === 'me') ? 'spoke' : 'leaf'])
+  };
+}
+function paint(){
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  draw(shaped(), true);
+  svg.querySelectorAll('.node').forEach(g => g.classList.toggle('sel', g.dataset.id === sel || g.dataset.id === from));
+  svg.querySelectorAll('.edge').forEach(p => p.classList.toggle('sel', selEdge !== null && +p.dataset.i === selEdge));
+  $('#mrename').disabled = !sel;
+  $('#mremove').disabled = !(sel && sel !== 'me') && selEdge === null;
+}
+function at(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+// a new word goes out from the one picked, or around the name; same input, same place, every time
+function place(parentId){
+  const P = M.nodes.find(n => n.id === parentId);
+  if (parentId === 'me') {
+    const k = M.edges.filter(e => e[0] === 'me' || e[1] === 'me').length;
+    const ang = -Math.PI / 2 + k * 2.39996;  // golden angle, so main words spread evenly
+    return { x: CX + Math.cos(ang) * 330, y: CY + Math.sin(ang) * 240 };
+  }
+  const k = M.edges.filter(e => e[0] === parentId || e[1] === parentId).length - 1;  // its line back counts as one
+  const base = Math.atan2(P.y - CY, P.x - CX), step = .42, ang = base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * step;
+  return { x: P.x + Math.cos(ang) * 150, y: P.y + Math.sin(ang) * 120 };
+}
+function addWord(){
+  const v = $('#mword').value.trim().slice(0, 40);
+  if (!v) return;
+  // with a word picked, the new word hangs off it; otherwise it goes around the name
+  const parent = sel || 'me', id = 'w' + (++M.n), p = place(parent);
+  M.edges.push([parent, id, 'line']);
+  M.nodes.push({ id, label: v, x: Math.round(clamp(p.x, 40, W - 40)), y: Math.round(clamp(p.y, 40, H - 40)) });
+  $('#mword').value = ''; save(); paint();
+}
+function rename(){
+  const v = $('#mword').value.trim().slice(0, 40);
+  if (!v || !sel) return;
+  M.nodes.find(n => n.id === sel).label = v; $('#mword').value = ''; save(); paint();
+}
+function setTool(t){
+  tool = t; from = null;
+  document.querySelectorAll('.toolbar [data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
+  if (M) paint();
+}
+function pickNode(id){
+  selEdge = null;
+  if (tool === 'move') { sel = sel === id ? null : id; paint(); return; }
+  if (!from) { from = id; sel = null; paint(); return; }
+  if (from !== id) {
+    const kind = tool === 'line' ? 'line' : 'dash';
+    const i = M.edges.findIndex(e => (e[0] === from && e[1] === id) || (e[0] === id && e[1] === from));
+    if (i < 0) M.edges.push([from, id, kind]); else M.edges[i][2] = kind;
+    save();
+  }
+  from = null; paint();
+}
+function remove(){
+  if (selEdge !== null) { M.edges.splice(selEdge, 1); selEdge = null; }
+  else if (sel && sel !== 'me') { M.nodes = M.nodes.filter(n => n.id !== sel); M.edges = M.edges.filter(e => e[0] !== sel && e[1] !== sel); sel = null; }
+  save(); paint();
+}
+svg.addEventListener('pointerdown', e => {
+  if (!M || !document.body.classList.contains('making')) return;
+  const g = e.target.closest('.node'), h = e.target.closest('.hit');
+  if (g) {
+    e.preventDefault();
+    const n = M.nodes.find(x => x.id === g.dataset.id), p = at(e);
+    drag = { id: n.id, dx: n.x - p.x, dy: n.y - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+    svg.setPointerCapture(e.pointerId);
+  } else if (h) { sel = from = null; selEdge = +h.dataset.i; paint(); }
+  else { sel = selEdge = from = null; paint(); }
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
+  if (tool !== 'move') return;
+  drag.moved = true;
+  const n = M.nodes.find(x => x.id === drag.id), p = at(e);
+  n.x = Math.round(clamp(p.x + drag.dx, 20, W - 20)); n.y = Math.round(clamp(p.y + drag.dy, 20, H - 20));
+  paint();
+});
+svg.addEventListener('pointerup', () => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved) save(); else pickNode(d.id);
+});
+$('#madd').addEventListener('click', addWord);
+$('#mrename').addEventListener('click', rename);
+$('#mword').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addWord(); } });
+$('#mremove').addEventListener('click', remove);
+$('#mreset').addEventListener('click', () => { M = null; try { localStorage.removeItem(KEY); } catch (e) {} sel = selEdge = from = null; openMaker(); });
+document.querySelectorAll('.toolbar [data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+document.querySelectorAll('.picker [data-cat]').forEach(b => b.addEventListener('click', () => begin(b.dataset.cat)));
+$('#mname').addEventListener('keydown', e => { if (e.key === 'Enter') begin('interests'); });
+document.addEventListener('keydown', e => {
+  if (!document.body.classList.contains('making') || !M || e.target.matches('input')) return;
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); }
+  if (e.key === 'Escape') { sel = selEdge = from = null; paint(); }
+});
+
+// ---- Orbit: people around you, in circles you draw. Prototype: sample people, everything kept in this browser ----
+const OKEY = 'lg-orbit-demo';
+const myInterests = VIEWS.interests.nodes.filter(n => n.id !== 'me').map(n => n.label);
+const seed = () => ({
+  me: 'lindsay',
+  people: {
+    lindsay: { name: 'Lindsay Gould', interests: myInterests, light: VIEWS.adjectives.nodes.filter(n => n.id !== 'me').map(n => n.label), core: VIEWS.identities.nodes.filter(n => n.id !== 'me').map(n => n.label), links: {}, about: '' },
+    ava: { name: 'Ava Chen', interests: ['Photography', 'Film', 'Reading', 'Travel', 'Ceramics', 'Coffee'] , vis: { interests: 'public' } },
+    marcus: { name: 'Marcus Bell', interests: ['Soccer', 'Backpacking', 'Product', 'Vinyl', 'Dogs'] , vis: { interests: 'public' } },
+    priya: { name: 'Priya Nair', interests: ['Meditation', 'Hot yoga', 'Neuroscience', 'Good meals'] },
+    jonah: { name: 'Jonah Weiss', interests: ['Software design', 'Projects', 'Live music', 'Chess'] },
+    sofia: { name: 'Sofia Ruiz', interests: ['Art', 'Writing', 'Beach', 'Dogs'] , vis: { interests: 'public' } },
+    theo: { name: 'Theo Park', interests: ['Soccer', 'Mountains', 'Travel', 'Photography', 'Climbing'] , vis: { interests: 'public' } },
+    nina: { name: 'Nina Okafor', interests: ['Reading', 'Quotes', 'Buddhism', 'Hi-fi audio', 'Jazz'] , vis: { interests: 'public' } },
+    eli: { name: 'Eli Brooks', interests: ['Water sports', 'Beach', 'Product'] , vis: { interests: 'public' } },
+    rafael: { name: 'Rafael Ortiz', interests: ['Vinyl', 'Jazz', 'Live music', 'Cooking', 'Film photography'] , vis: { interests: 'public' } },
+    june: { name: 'June Albright', interests: ['Meditation', 'Hot yoga', 'Reading', 'Buddhism', 'Plants'] , vis: { interests: 'public' } },
+    kofi: { name: 'Kofi Mensah', interests: ['Soccer', 'Product', 'Startups', 'Travel'] , vis: { interests: 'public' } },
+    hana: { name: 'Hana Sato', interests: ['Ceramics', 'Art', 'Coffee', 'Museums', 'Photography'] , vis: { interests: 'public' } },
+    leo: { name: 'Leo Marchetti', interests: ['Backpacking', 'Mountains', 'Climbing', 'Dogs', 'Good meals'] , vis: { interests: 'public' } }
+  },
+  links: [['lindsay', 'ava'], ['lindsay', 'marcus'], ['lindsay', 'priya'], ['lindsay', 'jonah'], ['lindsay', 'sofia'],
+          ['ava', 'sofia'], ['ava', 'marcus'], ['marcus', 'jonah'], ['marcus', 'theo'], ['priya', 'nina'], ['theo', 'eli'], ['sofia', 'eli'], ['priya', 'sofia'], ['rafael', 'june'], ['kofi', 'theo'], ['hana', 'ava'], ['leo', 'kofi']],
+  requests: [{ from: 'theo', to: 'lindsay' }, { from: 'nina', to: 'lindsay' }],
+  webs: { lindsay: {
+    circles: [{ id: 'c1', name: 'Friends', x: 610, y: 665, r: 180 }, { id: 'c2', name: 'Work', x: 910, y: 665, r: 175 }, { id: 'c3', name: 'Family', x: 760, y: 190, r: 120 }],
+    pos: { ava: [520, 700], sofia: [640, 785], priya: [585, 605], marcus: [760, 700], jonah: [990, 680] }
+  } },
+  n: 3, v: 2, guests: {}
+});
+let O = null, oSel = null, oPanel = null, oDrag = null, oMode = 'orbit', oWith = null, chips = {}, fresh = null, intro = {}, cat = 'Music';
+const oLoad = () => { try { const d = JSON.parse(localStorage.getItem(OKEY)); return d && d.v === 2 ? d : null; } catch (e) { return null; } };
+const persist = () => { try { localStorage.setItem(OKEY, JSON.stringify(O)); } catch (e) {} };
+// inside an edit session nothing is kept until Save; outside one, changes keep at once
+const oSave = () => { if (edit) { edit.dirty = JSON.stringify(O) !== edit.snap; editBar(); } else persist(); };
+const friendsOf = id => O.links.filter(l => l.includes(id)).map(([x, y]) => x === id ? y : x);
+const nm = id => (O.people[id] && O.people[id].name) || 'Someone';
+const byName = (a, b) => nm(a).localeCompare(nm(b));
+const webOf = id => O.webs[id] || (O.webs[id] = { circles: [], pos: {} });
+const inside = (p, c) => Math.hypot(p[0] - c.x, p[1] - c.y) <= c.r;
+const ringSlot = k => { const a = -Math.PI / 2 + k * 2.39996; return [Math.round(CX + Math.cos(a) * 380), Math.round(CY + Math.sin(a) * 300)]; };
+const orbiting = () => document.body.classList.contains('orbiting');
+// each page of a profile is Public or Private on its own; private means only people in your Orbit
+const PAGES = ['interests', 'light', 'core', 'orbit'];
+const visOf = (id, key) => ((O.people[id].vis || {})[key]) || 'private';
+const canSee = (who, key) => who === O.me || friendsOf(O.me).includes(who) || visOf(who, key) === 'public';
+const isPublic = id => PAGES.some(k => visOf(id, k) === 'public');
+// what's private is never put on the page at all: blurred shapes carry stand-in letters, not the real words
+const veil = w => 'x'.repeat(Math.max(3, Math.min(14, w.length)));
+// people who aren't on Sol: kept on your own map only, never shown to anyone else
+const guestsOf = id => (O.guests[id] || (O.guests[id] = []));
+const isGuest = id => guestsOf(O.me).some(g => g.id === id);
+const gname = id => (guestsOf(O.me).find(g => g.id === id) || {}).name || 'Someone';
+const lc = id => new Set((O.people[id].interests || []).map(x => x.toLowerCase()));
+const sharedOf = (a, b) => { const B = lc(b); return (O.people[a].interests || []).filter(x => B.has(x.toLowerCase())); };
+// match: how much of the smaller list the two of you share
+const matchOf = (a, b) => { const n = Math.min((O.people[a].interests || []).length, (O.people[b].interests || []).length); return n ? Math.round(100 * sharedOf(a, b).length / n) : 0; };
+const c01 = t => Math.max(0, Math.min(1, t)), ease = t => 1 - (1 - t) ** 3, easeIO = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, lerp = (a, b, t) => a + (b - a) * t;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let raf = 0;
+function play(total, frame, done){
+  cancelAnimationFrame(raf); const t0 = performance.now();
+  const step = now => { const ms = reduce ? total : now - t0; frame(Math.min(ms, total)); if (ms < total) raf = requestAnimationFrame(step); else if (done) done(); };
+  raf = requestAnimationFrame(step);
+}
+
+// where a new person lands: in the circle(s) picked, or on an open ring around the name; same input, same place
+function slotIn(cs, web){
+  if (!cs.length) { for (let k = Object.keys(web.pos).length; ; k++) { const q = ringSlot(k); if (Object.values(web.pos).every(t => Math.hypot(t[0] - q[0], t[1] - q[1]) >= 60) || k > 60) return q; } }
+  const k = Object.values(web.pos).filter(q => cs.every(c => inside(q, c))).length;
+  let p;
+  if (cs.length === 1) { const c = cs[0], a = k * 2.39996, rr = c.r * .62 * Math.sqrt((k % 8 + 1) / 8); p = [c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr]; }
+  else {
+    // start between the centres, step toward any circle it isn't in yet
+    p = [cs.reduce((s, c) => s + c.x, 0) / cs.length, cs.reduce((s, c) => s + c.y, 0) / cs.length];
+    for (let i = 0; i < 40 && !cs.every(c => inside(p, c)); i++) cs.forEach(c => { if (!inside(p, c)) { p[0] += (c.x - p[0]) * .15; p[1] += (c.y - p[1]) * .15; } });
+  }
+  // step away from anyone already sitting there, staying inside every chosen circle
+  const taken = Object.values(web.pos), clear = q => taken.every(t => Math.hypot(t[0] - q[0], t[1] - q[1]) >= 44);
+  for (let i = 0; i < 24; i++) {
+    const a = i * 2.39996, d = i ? 22 + i * 10 : 0, q = [p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d];
+    if (clear(q) && cs.every(c => inside(q, c))) { p = q; break; }
+  }
+  return [Math.round(clamp(p[0], 30, W - 30)), Math.round(clamp(p[1], 30, H - 30))];
+}
+
+function spokeFrom(me, p, i, g){
+  const label = nm(me), ang = Math.atan2(p[1] - CY, p[0] - CX), rx = Math.max(60, label.length * 11.5), ry = 30;
+  const k = 1 / Math.sqrt((Math.cos(ang) / rx) ** 2 + (Math.sin(ang) / ry) ** 2);
+  const A = { x: CX + Math.cos(ang) * k, y: CY + Math.sin(ang) * k }, B = { x: p[0], y: p[1] };
+  const dx = B.x - A.x, dy = B.y - A.y, s = i % 2 ? 1 : -1, cx = (A.x + B.x) / 2 - dy * .06 * s, cy = (A.y + B.y) / 2 + dx * .06 * s;
+  el('path', { d: `M${A.x},${A.y} Q${cx},${cy} ${B.x},${B.y}`, class: 'edge ghost' }, g);
+}
+function labelAt(g, p, text, extra){
+  const ang = Math.atan2(p[1] - CY, p[0] - CX), c = Math.cos(ang), s = Math.sin(ang), off = 12;
+  const anchor = c > .35 ? 'start' : c < -.35 ? 'end' : 'middle';
+  const tx = p[0] + (anchor === 'start' ? off : anchor === 'end' ? -off : 0), ty = p[1] + (anchor === 'middle' ? (s < 0 ? -off : off + 8) : 4);
+  const t = el('text', { x: tx, y: ty, 'text-anchor': anchor, transform: `rotate(${tilt(text)} ${tx} ${ty})` }, g);
+  t.textContent = text;
+  if (extra) { const sp = document.createElementNS(NS, 'tspan'); sp.setAttribute('class', 'aside'); sp.textContent = extra; t.appendChild(sp); }
+}
+
+function paintOrbit(){
+  if (orbiting()) document.body.dataset.view = 'orbit';
+  if (oMode === 'me' || oMode === 'sun') return paintSun();
+  if (oMode === 'mutuals') { drawMutuals(9999); return orbitTools(); }
+  if (oMode === 'match') { drawMatch(9999); return orbitTools(); }
+  if (oMode === 'explore') { drawExplore(); return orbitTools(); }
+  const me = O.me, web = webOf(me), fr = friendsOf(me).sort(byName);
+  const gs = guestsOf(me).map(g => g.id);
+  Object.keys(web.pos).forEach(k => { if (!fr.includes(k) && !gs.includes(k)) delete web.pos[k]; });
+  fr.forEach(f => { if (!web.pos[f]) web.pos[f] = ringSlot(Object.keys(web.pos).length); });
+  const pend = O.requests.filter(r => r.from === me).map(r => r.to).sort(byName);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = DEFS;
+  // circles: dotted pencil rings, name above, grab the ring or name to move, the small dot to resize
+  const gC = el('g');
+  web.circles.forEach(c => {
+    const g = el('g', { class: 'ocircle' + (oSel && oSel.c === c.id ? ' sel' : '') }, gC);
+    el('circle', { cx: c.x, cy: c.y, r: c.r, class: 'ring pencil' }, g);
+    el('circle', { cx: c.x, cy: c.y, r: c.r, class: 'hit', 'data-c': c.id }, g);
+    const ly = c.y - c.r - 12, t = el('text', { x: c.x, y: ly, 'text-anchor': 'middle', class: 'clabel', 'data-c': c.id, transform: `rotate(${tilt(c.name)} ${c.x} ${ly})` }, g);
+    t.textContent = c.name;
+    el('circle', { cx: c.x + c.r, cy: c.y, r: 5, class: 'handle', 'data-h': c.id }, g);
+  });
+  const gE = el('g', { class: 'pencil' });
+  fr.forEach((f, i) => spokeFrom(me, web.pos[f], i, gE));
+  gs.forEach((f, i) => { if (web.pos[f]) spokeFrom(me, web.pos[f], i, gE); });
+  const gN = el('g');
+  const ctr = el('g', { class: 'node center' }, gN);
+  el('text', { x: CX, y: CY + 10, 'text-anchor': 'middle' }, ctr).textContent = nm(me);
+  fr.forEach(f => {
+    const p = web.pos[f], g = el('g', { class: 'node hub pnode' + (oSel && oSel.p === f ? ' sel' : '') + (fresh === f ? ' fresh' : ''), 'data-p': f, tabindex: 0, role: 'button', 'aria-label': nm(f) }, gN);
+    el('circle', { cx: p[0], cy: p[1], r: 3.6, class: 'pencil' }, g);
+    el('circle', { cx: p[0], cy: p[1], r: 16, class: 'grab' }, g);
+    labelAt(g, p, nm(f));
+  });
+  gs.forEach(f => {
+    const p = web.pos[f]; if (!p) return;
+    const g = el('g', { class: 'node hub guest' + (oSel && oSel.p === f ? ' sel' : '') + (fresh === f ? ' fresh' : ''), 'data-p': f, tabindex: 0, role: 'button', 'aria-label': gname(f) }, gN);
+    el('circle', { cx: p[0], cy: p[1], r: 4 }, g);
+    el('circle', { cx: p[0], cy: p[1], r: 16, class: 'grab' }, g);
+    labelAt(g, p, gname(f), ' · not on Sol');
+  });
+  // the next open spot, drawn as an invitation to add someone
+  if (!edit) { const k = fr.length + gs.length + O.requests.filter(r => r.from === me).length; let q = ringSlot(k), j = k;
+    while (Object.values(web.pos).some(t => Math.hypot(t[0] - q[0], t[1] - q[1]) < 60) && j < k + 40) q = ringSlot(++j);
+    const g = el('g', { class: 'ghost', 'data-add': 'orbit', tabindex: 0, role: 'button', 'aria-label': 'Add someone' }, gN);
+    el('circle', { cx: q[0], cy: q[1], r: 11 }, g);
+    el('text', { x: q[0], y: q[1] + 5, 'text-anchor': 'middle', class: 'gplus' }, g).textContent = '+';
+    labelAt(g, [q[0] + (q[0] >= CX ? 8 : -8), q[1]], 'Add someone'); }
+  // requests you've sent wait as faint dots on the outer ring
+  pend.forEach((f, i) => {
+    const p = ringSlot(fr.length + i), g = el('g', { class: 'node hub pending' }, gN);
+    el('circle', { cx: p[0], cy: p[1], r: 3.6 }, g);
+    labelAt(g, p, nm(f), ' · pending');
+  });
+  document.getElementById('count').textContent = `( ${String(fr.length + gs.length).padStart(2, '0')} )`;
+  fresh = null;
+  orbitTools();
+}
+
+// ---- Mutuals: two constellations side by side, a look for who you share, then they slide together ----
+function mutualLayout(){
+  const me = O.me, them = oWith, A = friendsOf(me).filter(x => x !== them), B = friendsOf(them).filter(x => x !== me);
+  const both = A.filter(x => B.includes(x)).sort(byName), onlyA = A.filter(x => !B.includes(x)).sort(byName), onlyB = B.filter(x => !A.includes(x)).sort(byName);
+  const spread = (n, a0, a1) => Array.from({ length: n }, (_, i) => n === 1 ? (a0 + a1) / 2 : a0 + (a1 - a0) * i / (n - 1));
+  return { me, them, both, onlyA, onlyB, aM: spread(both.length, -50, 50), aA: spread(onlyA.length, 130, 230), aB: spread(onlyB.length, -50, 50), shared: sharedOf(me, them), pct: matchOf(me, them) };
+}
+function person(g, p, c, text, o){
+  const gg = el('g', { class: 'node hub' + (o.lit ? ' lit' : '') + (o.dim ? ' dimmed' : ''), opacity: o.op == null ? 1 : o.op }, g);
+  el('circle', { cx: p[0], cy: p[1], r: 3.6 }, gg);
+  if (!text) return;
+  let anchor, tx, ty;
+  if (o.below) { anchor = 'middle'; tx = p[0]; ty = p[1] + 22; }
+  else { const right = p[0] >= c[0]; anchor = right ? 'start' : 'end'; tx = p[0] + (right ? 12 : -12); ty = p[1] + 4; }
+  el('text', { x: tx, y: ty, 'text-anchor': anchor }, gg).textContent = text;
+}
+function centreName(g, c, text){
+  el('text', { x: c[0], y: c[1] + 8, 'text-anchor': 'middle', class: 'cname' }, g).textContent = text;
+}
+function line(g, a, b, cls, op){
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  el('path', { d: `M${a[0]},${a[1]} Q${mx + (b[1] - a[1]) * .05},${my - (b[0] - a[0]) * .05} ${b[0]},${b[1]}`, class: 'edge ' + (cls || ''), opacity: op == null ? 1 : op }, g);
+}
+function edgeOf(c, p, text){
+  const ang = Math.atan2(p[1] - c[1], p[0] - c[0]), rx = Math.max(40, text.length * 8), ry = 22;
+  const k = 1 / Math.sqrt((Math.cos(ang) / rx) ** 2 + (Math.sin(ang) / ry) ** 2);
+  return [c[0] + Math.cos(ang) * k, c[1] + Math.sin(ang) * k];
+}
+function drawMutuals(ms){
+  const L = mutualLayout(), n = L.both.length;
+  const appear = ease(c01(ms / 600)), scan = c01((ms - 600) / 1100), merge = easeIO(c01((ms - 1800) / 1100));
+  const cA = [lerp(360, 500, merge), 440], cB = [lerp(1160, 1020, merge), 440], RX = 230, RY = 220;
+  const off = (c, deg) => [c[0] + Math.cos(deg * Math.PI / 180) * RX, c[1] + Math.sin(deg * Math.PI / 180) * RY];
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = DEFS;
+  const g = el('g', { opacity: appear }), gE = el('g', { class: 'pencil' }, g), gN = el('g', {}, g);
+  const nameA = nm(L.me), nameB = nm(L.them);
+  const spoke = (c, nameC, p, o) => line(gE, edgeOf(c, p, nameC), p, o.lit ? 'litline' : '', o.op);
+  L.onlyA.forEach((id, i) => { const p = off(cA, L.aA[i]), o = { op: 1 - .62 * merge, dim: merge > .2 }; spoke(cA, nameA, p, o); person(gN, p, cA, nm(id), o); });
+  L.onlyB.forEach((id, i) => { const p = off(cB, L.aB[i]), o = { op: 1 - .62 * merge, dim: merge > .2 }; spoke(cB, nameB, p, o); person(gN, p, cB, nm(id), o); });
+  L.both.forEach((id, i) => {
+    const end = [760, 440 + (i - (n - 1) / 2) * 64], lit = scan > (i + .5) / Math.max(n, 1);
+    const pA = off(cA, L.aM[i]), pB = off(cB, 180 - L.aM[i]);
+    const a = [lerp(pA[0], end[0], merge), lerp(pA[1], end[1], merge)], b = [lerp(pB[0], end[0], merge), lerp(pB[1], end[1], merge)];
+    spoke(cA, nameA, a, { lit }); spoke(cB, nameB, b, { lit });
+    const below = merge > .55;
+    person(gN, a, cA, nm(id), { lit, below });
+    if (merge < .9) person(gN, b, cB, below ? '' : nm(id), { lit, below, op: 1 - merge });
+  });
+  centreName(gN, cA, nameA); centreName(gN, cB, nameB);
+  // what's being said at the top while it works
+  if (scan > 0 && merge < .05) el('text', { x: 760, y: 120, 'text-anchor': 'middle', class: 'status', opacity: Math.sin(Math.PI * scan) * .9 + .1 }, g).textContent = 'Looking for mutuals';
+  if (merge >= 1) {
+    el('text', { x: 760, y: 120, 'text-anchor': 'middle', class: 'status' }, g).textContent = n ? `( ${n} ${n === 1 ? 'mutual' : 'mutuals'} · ${L.pct}% match )` : `( No mutuals yet · ${L.pct}% match )`;
+    if (L.shared.length) el('text', { x: 760, y: 820, 'text-anchor': 'middle', class: 'sharedrow' }, g).textContent = L.shared.slice(0, 8).join('  ·  ');
+  }
+  document.getElementById('count').textContent = `( ${String(n).padStart(2, '0')} )`;
+}
+
+// ---- the match moment: two names, two dots circling, a number counting up, the overlap popping out ----
+function drawMatch(ms){
+  const me = O.me, them = oWith, pct = matchOf(me, them), shared = sharedOf(me, them);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = DEFS;
+  const g = el('g', { opacity: ease(c01(ms / 400)) });
+  el('circle', { cx: CX, cy: CY, r: 150, class: 'ring pencil' }, g);
+  const spin = ms * .0035, slow = c01((ms - 1700) / 800);
+  [0, Math.PI].forEach((ph, i) => {
+    const a = spin * (1 - slow * .7) + ph, p = [CX + Math.cos(a) * 150, CY + Math.sin(a) * 150];
+    el('circle', { cx: p[0], cy: p[1], r: 6, class: i ? 'odot pen' : 'odot' }, g);
+  });
+  el('text', { x: 360, y: CY + 8, 'text-anchor': 'middle', class: 'cname' }, g).textContent = nm(me);
+  el('text', { x: 1160, y: CY + 8, 'text-anchor': 'middle', class: 'cname pen' }, g).textContent = nm(them);
+  const count = Math.round(pct * ease(c01((ms - 300) / 1500)));
+  el('text', { x: CX, y: CY + 34, 'text-anchor': 'middle', class: 'bignum' }, g).textContent = count + '%';
+  el('text', { x: CX, y: CY + 76, 'text-anchor': 'middle', class: 'status' }, g).textContent = 'match';
+  // a little burst when the number lands
+  const burst = c01((ms - 1800) / 900);
+  if (burst > 0 && burst < 1) for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2 + .2, r = 160 + 210 * ease(burst);
+    el('text', { x: CX + Math.cos(a) * r, y: CY + Math.sin(a) * r * .8 + 4, 'text-anchor': 'middle', class: 'spark', opacity: 1 - burst }, g).textContent = i % 2 ? '+' : '·';
+  }
+  // what you share, one at a time, around the ring
+  shared.slice(0, 10).forEach((s, i, arr) => {
+    const t0 = 1900 + i * 160, k = c01((ms - t0) / 260); if (!k) return;
+    const a = -Math.PI / 2 + (i + .5) / arr.length * Math.PI * 2, x = CX + Math.cos(a) * 330, y = CY + Math.sin(a) * 250, sc = k < 1 ? .4 + .9 * Math.sin(k * Math.PI / 2) + .25 * Math.sin(k * Math.PI) : 1;
+    el('text', { x, y, 'text-anchor': 'middle', class: 'sharedword', transform: `translate(${x} ${y}) scale(${sc}) translate(${-x} ${-y})`, opacity: k }, g).textContent = s;
+  });
+  if (!shared.length && ms > 1900) el('text', { x: CX, y: CY + 260, 'text-anchor': 'middle', class: 'status' }, g).textContent = 'Nothing in common yet';
+}
+
+// ---- Explore: other public suns, names clear, maps blurred until you're friends ----
+let exSel = null;
+function drawExplore(){
+  const me = O.me, mine = friendsOf(me);
+  const people = Object.keys(O.people).filter(id => id !== me && isPublic(id) && !mine.includes(id)).sort(byName).slice(0, 8);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = DEFS + '<defs><filter id="fog" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.4"/></filter></defs>';
+  const g = el('g');
+  if (!people.length) el('text', { x: CX, y: CY, 'text-anchor': 'middle', class: 'status' }, g).textContent = 'No one public yet';
+  people.forEach((id, i) => {
+    const cx = 190 + (i % 4) * 380, cy = 225 + Math.floor(i / 4) * 430, list = O.people[id].interests || [];
+    const card = el('g', { class: 'xcard' + (exSel === id ? ' sel' : ''), 'data-x': id, tabindex: 0, role: 'button', 'aria-label': nm(id) }, g);
+    el('rect', { x: cx - 180, y: cy - 200, width: 360, height: 400, class: 'xhit' }, card);
+    const fog = el('g', visOf(id, 'interests') === 'public' ? {} : { filter: 'url(#fog)' }, card);
+    list.forEach((s, j) => {
+      const a = -Math.PI / 2 + j * 2.39996, p = [cx + Math.cos(a) * 120, cy + Math.sin(a) * 105];
+      line(fog, edgeOf([cx, cy], p, nm(id)), p, '');
+      el('circle', { cx: p[0], cy: p[1], r: 3, class: 'xdot' }, fog);
+      const right = p[0] >= cx; el('text', { x: p[0] + (right ? 9 : -9), y: p[1] + 4, 'text-anchor': right ? 'start' : 'end', class: 'xword' }, fog).textContent = visOf(id, 'interests') === 'public' ? s : veil(s);
+    });
+    el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'xname' }, card).textContent = nm(id);
+    const pend = O.requests.some(r => r.from === me && r.to === id), asked = O.requests.some(r => r.from === id && r.to === me);
+    el('text', { x: cx, y: cy + 172, 'text-anchor': 'middle', class: 'status pen' }, card).textContent = `${matchOf(me, id)}% match`;
+    el('text', { x: cx, y: cy + 192, 'text-anchor': 'middle', class: 'status' }, card).textContent = pend ? 'pending' : asked ? 'Requested you' : viaText(id) || (visOf(id, 'interests') === 'public' ? 'Planets are public' : "Private until you're friends");
+  });
+  document.getElementById('count').textContent = `( ${String(people.length).padStart(2, '0')} )`;
+}
+svg.addEventListener('click', e => {
+  if (!orbiting() || oMode !== 'explore') return;
+  const c = e.target.closest('[data-x]'); exSel = c ? (exSel === c.dataset.x ? null : c.dataset.x) : null; drawExplore(); orbitTools();
+});
+
+// ---- your interests, as a constellation that grows while you add to it ----
+const IDEAS = {
+  Music: ['Vinyl', 'Live music', 'Hi-fi audio', 'Jazz', 'Hip-hop', 'Classical', 'DJing', 'Karaoke', 'Singing', 'Guitar', 'Piano', 'Festivals', 'Record stores', 'Playlists'],
+  Making: ['Photography', 'Film photography', 'Painting', 'Drawing', 'Ceramics', 'Knitting', 'Woodworking', 'Sewing', 'Collage', 'Printmaking', 'Calligraphy', 'Interior design', 'Flower arranging'],
+  Words: ['Reading', 'Writing', 'Poetry', 'Journaling', 'Quotes', 'Book clubs', 'Podcasts', 'Languages', 'Crosswords', 'Zines', 'Letters'],
+  Moving: ['Running', 'Soccer', 'Hot yoga', 'Pilates', 'Climbing', 'Tennis', 'Cycling', 'Swimming', 'Surfing', 'Skiing', 'Dance', 'Boxing', 'Pickleball'],
+  Outside: ['Hiking', 'Backpacking', 'Camping', 'Mountains', 'Beach', 'Water sports', 'Gardening', 'Birdwatching', 'Sailing', 'Stargazing', 'Foraging'],
+  Food: ['Good meals', 'Cooking', 'Baking', 'Coffee', 'Matcha', 'Natural wine', 'Cocktails', 'Farmers markets', 'Dinner parties', 'Bakeries', 'Hot sauce'],
+  Mind: ['Meditation', 'Neuroscience', 'Psychology', 'Philosophy', 'Buddhism', 'Breathwork', 'Mental health', 'Astrology', 'Disconnecting'],
+  Screens: ['Film', 'Documentaries', 'Anime', 'Reality TV', 'Video games', 'Board games', 'Chess', 'Puzzles', 'Trivia'],
+  Places: ['Travel', 'Road trips', 'Museums', 'Architecture', 'City walks', 'Vintage shopping', 'Flea markets', 'Bookstores'],
+  Tech: ['Product', 'Software design', 'Side projects', 'AI', 'Startups', 'Gadgets', '3D printing', 'Open source'],
+  Care: ['Dogs', 'Cats', 'Plants', 'Volunteering', 'Mentoring', 'Hosting', 'Family time', 'Health and wellness'],
+  Style: ['Fashion', 'Thrifting', 'Skincare', 'Perfume', 'Jewelry', 'Sneakers', 'Tattoos']
+};
+// ---- your profile: three lists that grow as constellations, each word can carry a link ----
+const TABS = { interests: 'Planets', light: 'Adjectives', core: 'Elements', orbit: 'Orbit', about: 'About' };
+const NOUN = { interests: 'a planet', light: 'an adjective', core: 'an element' };
+let sunBack = null, pendingEdit = null;
+const has = (id, key, w) => (O.people[id][key] || []).some(x => x.toLowerCase() === w.toLowerCase());
+const viaOf = id => friendsOf(O.me).filter(f => friendsOf(id).includes(f)).sort(byName);
+const viaText = id => { const v = viaOf(id); return v.length ? `1 connection away · via ${nm(v[0])}${v.length > 1 ? ' + ' + (v.length - 1) : ''}` : ''; };
+// who else is on this planet: your friends first, then people one connection away
+function sharers(who, key, w){
+  const mine = friendsOf(O.me), skip = new Set([who, O.me]);
+  const friends = mine.filter(f => !skip.has(f) && has(f, key, w)).sort(byName);
+  const near = Object.keys(O.people).filter(id => !skip.has(id) && !mine.includes(id) && viaOf(id).length && has(id, key, w)).sort(byName);
+  return { friends, near };
+}
+const IDEAS_LIGHT = ['Curious', 'Creative', 'Committed', 'Collaborative', 'Thoughtful', 'Intuitive', 'Perceptive', 'Imaginative', 'Inventive', 'Crafty', 'Visual', 'Driven', 'Ambitious', 'Intentional', 'Disciplined', 'Loyal', 'Connective', 'Adventurous', 'Spirited', 'Playful', 'Open', 'Optimistic', 'Organized', 'Sincere', 'Grateful', 'Warm', 'Generous', 'Empathetic', 'Calm', 'Grounded', 'Patient', 'Funny', 'Honest', 'Bold', 'Gentle', 'Resourceful', 'Analytical', 'Independent', 'Spontaneous', 'Steady'];
+const IDEAS_CORE = ['Athlete', 'Creator', 'Sister', 'Brother', 'Daughter', 'Son', 'Friend', 'Colleague', 'Teammate', 'Player', 'Photographer', 'Designer', 'Builder', 'Founder', 'Engineer', 'Writer', 'Reader', 'Host', 'Traveler', 'Yogi', 'Meditator', 'Dog mom', 'Dog dad', 'Partner', 'Parent', 'New Yorker', 'Student', 'Mentor', 'Collector', 'Listener', 'Cook', 'Runner', 'Gardener', 'Artist', 'Musician'];
+let meSel = null, sunOf = null, sunTab = 'interests', linkOpen = false, linkNote = '';
+const listOf = (id, key) => { const p = O.people[id]; return p[key] || (p[key] = []); };
+const linkKey = (key, word) => key + '|' + word.toLowerCase();
+const linksOf = id => O.people[id].links || (O.people[id].links = {});
+function meSlot(i){ const ring = Math.floor(i / 10), a = -Math.PI / 2 + i * 2.39996; return [CX + Math.cos(a) * (230 + ring * 120), CY + Math.sin(a) * (165 + ring * 85)]; }
+function paintSun(){
+  // the editor keeps the glow of the page being edited
+  document.body.dataset.view = oMode === 'me' ? ({ interests: 'interests', light: 'adjectives', core: 'identities' }[sunTab] || 'orbit') : 'orbit';
+  const who = oMode === 'me' ? O.me : sunOf, edit = oMode === 'me', key = sunTab === 'about' ? 'interests' : sunTab;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = DEFS + '<defs><filter id="fog" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>';
+  const hidden = !canSee(who, key);
+  if (key === 'orbit') { paintTheirOrbit(who, hidden); return; }
+  if (edit && who === 'lindsay' && VIEWNAME[key]) return paintOwnLayout(key);
+  const list = listOf(who, key), links = linksOf(who);
+  const g = el('g', hidden ? { filter: 'url(#fog)' } : {});
+  list.forEach((s, i) => {
+    const p = meSlot(i), href = hidden ? null : links[linkKey(key, s)];
+    const gg = el('g', { class: 'mword' + (fresh === s ? ' fresh' : ''), 'data-w': s }, g);
+    line(gg, edgeOf([CX, CY], p, nm(who)), p, 'pencil');
+    // on someone else's profile a linked word is a real link; on your own, a tap picks it to edit
+    const n = el('g', { class: 'node leaf' + (meSel === s ? ' sel' : '') + (href ? ' link' : '') }, gg);
+    el('circle', { cx: p[0], cy: p[1], r: 3.4 }, n);
+    el('circle', { cx: p[0], cy: p[1], r: 16, class: 'grab' }, n);
+    const right = p[0] >= CX - 2, tx = p[0] + (right ? 12 : -12);
+    const t = el('text', { x: tx, y: p[1] + 4, 'text-anchor': right ? 'start' : 'end', transform: `rotate(${tilt(s)} ${tx} ${p[1] + 4})` }, n);
+    t.textContent = hidden ? veil(s) : s;
+    if (href && !hidden) { const ar = document.createElementNS(NS, 'tspan'); ar.setAttribute('class', 'arrow'); ar.textContent = ' ↗'; t.appendChild(ar); }
+  });
+  // two people can be on the same planet: friends who share the picked one gather round it
+  if (meSel && list.includes(meSel)) {
+    const p = meSlot(list.indexOf(meSel)), sh = sharers(who, key, meSel).friends.slice(0, 5), gS = el('g', { class: 'sharers' });
+    sh.forEach((f, j) => {
+      const a = -Math.PI / 2 + (j + .5) / sh.length * Math.PI * 2, q = [p[0] + Math.cos(a) * 46, p[1] + Math.sin(a) * 34];
+      el('path', { d: `M${p[0]},${p[1]} L${q[0]},${q[1]}`, class: 'edge litline' }, gS);
+      el('circle', { cx: q[0], cy: q[1], r: 3, class: 'odot pen' }, gS);
+      const right = q[0] >= p[0]; el('text', { x: q[0] + (right ? 8 : -8), y: q[1] + 4, 'text-anchor': right ? 'start' : 'end', class: 'sharename' }, gS).textContent = nm(f);
+    });
+  }
+  const c = el('g', { class: 'node center' });
+  el('text', { x: CX, y: CY + 10, 'text-anchor': 'middle' }, c).textContent = nm(who);
+  const about = O.people[who].about;
+  if (about) el('text', { x: CX, y: CY + 44, 'text-anchor': 'middle', class: 'status' }).textContent = about;
+  if (hidden) el('text', { x: CX, y: CY + 70, 'text-anchor': 'middle', class: 'status' }).textContent = 'Private · only people in their Orbit';
+  if (edit && sunTab !== 'about') {
+    // the next open spot, drawn as an invitation to add
+    const q = meSlot(list.length), gg = el('g', { class: 'ghost', 'data-add': sunTab, tabindex: 0, role: 'button', 'aria-label': 'Add ' + NOUN[sunTab] });
+    el('circle', { cx: q[0], cy: q[1], r: 11 }, gg);
+    el('text', { x: q[0], y: q[1] + 5, 'text-anchor': 'middle', class: 'gplus' }, gg).textContent = '+';
+    const right = q[0] >= CX - 2; el('text', { x: q[0] + (right ? 18 : -18), y: q[1] + 4, 'text-anchor': right ? 'start' : 'end', class: 'glabel' }, gg).textContent = 'Add ' + NOUN[sunTab];
+  }
+  document.getElementById('count').textContent = hidden ? '' : `( ${String(list.length).padStart(2, '0')} )`;
+  fresh = null;
+  orbitTools();
+}
+// your own pages edit in their real layout: branches for Planets and Elements, a starburst for Adjectives
+const VIEWNAME = { interests: 'interests', light: 'adjectives', core: 'identities' };
+function paintOwnLayout(key){
+  const G = withEdits(VIEWNAME[key]);
+  svg.setAttribute('viewBox', '60 70 1180 830');
+  draw(G, false);
+  svg.querySelectorAll('.node').forEach(g => {
+    const n = byId[g.dataset.id]; if (!n || n.kind === 'center') return;
+    g.setAttribute('data-w', n.label); g.classList.add('mword');
+    if (meSel === n.label) g.classList.add('sel');
+    if (fresh === n.label) g.classList.add('fresh');
+    el('circle', { cx: n.x, cy: n.y, r: 16, class: 'grab' }, g);
+  });
+  const sel = G.nodes.find(n => n.label === meSel);
+  if (sel) {
+    const sh = sharers(O.me, key, meSel).friends.slice(0, 5), gS = el('g', { class: 'sharers' });
+    sh.forEach((f, j) => {
+      const a = -Math.PI / 2 + (j + .5) / sh.length * Math.PI * 2, q = [sel.x + Math.cos(a) * 46, sel.y + Math.sin(a) * 34];
+      el('path', { d: `M${sel.x},${sel.y} L${q[0]},${q[1]}`, class: 'edge litline' }, gS);
+      el('circle', { cx: q[0], cy: q[1], r: 3, class: 'odot pen' }, gS);
+      const right = q[0] >= sel.x; el('text', { x: q[0] + (right ? 8 : -8), y: q[1] + 4, 'text-anchor': right ? 'start' : 'end', class: 'sharename' }, gS).textContent = nm(f);
+    });
+  }
+  // the next open spot, as an invitation to add
+  const k = G.nodes.filter(n => String(n.id).startsWith('new-')).length, q = newSpot(G.nodes, k);
+  const gg = el('g', { class: 'ghost', 'data-add': key, tabindex: 0, role: 'button', 'aria-label': 'Add ' + NOUN[key] });
+  el('circle', { cx: q[0], cy: q[1], r: 11 }, gg);
+  el('text', { x: q[0], y: q[1] + 5, 'text-anchor': 'middle', class: 'gplus' }, gg).textContent = '+';
+  const right = q[0] >= CX - 2; el('text', { x: q[0] + (right ? 18 : -18), y: q[1] + 4, 'text-anchor': right ? 'start' : 'end', class: 'glabel' }, gg).textContent = 'Add ' + NOUN[key];
+  { const bb = svg.getBBox(), p = 20; svg.setAttribute('viewBox', `${bb.x - p} ${bb.y - p} ${bb.width + 2 * p} ${bb.height + 2 * p}`); }
+  fresh = null;
+  orbitTools();
+}
+function paintTheirOrbit(who, hidden){
+  const fr = friendsOf(who).sort(byName), mine = friendsOf(O.me), g = el('g', hidden ? { filter: 'url(#fog)' } : { class: 'pencil-free' });
+  fr.forEach((f, i) => {
+    const a = -Math.PI / 2 + i * 2.39996, p = [CX + Math.cos(a) * 330, CY + Math.sin(a) * 260];
+    const lit = !hidden && (mine.includes(f) || f === O.me);
+    line(g, edgeOf([CX, CY], p, nm(who)), p, lit ? 'litline' : '');
+    person(g, p, [CX, CY], hidden ? veil(nm(f)) : f === O.me ? 'You' : nm(f), { lit });
+  });
+  const c = el('g', { class: 'node center' }); el('text', { x: CX, y: CY + 10, 'text-anchor': 'middle' }, c).textContent = nm(who);
+  if (hidden) el('text', { x: CX, y: CY + 70, 'text-anchor': 'middle', class: 'status' }).textContent = 'Private · only people in their Orbit';
+  else if (!fr.length) el('text', { x: CX, y: CY + 70, 'text-anchor': 'middle', class: 'status' }).textContent = 'No one here yet';
+  document.getElementById('count').textContent = hidden ? '' : `( ${String(fr.length).padStart(2, '0')} )`;
+  orbitTools();
+}
+function addWord(v){
+  v = v.trim().replace(/\s+/g, ' ').slice(0, 32); if (!v) return;
+  const list = listOf(O.me, sunTab);
+  if (list.some(x => x.toLowerCase() === v.toLowerCase())) return;
+  list.push(v); fresh = v; meSel = null; linkOpen = false; oSave(); paintSun();
+}
+svg.addEventListener('click', e => {
+  if (!orbiting() || (oMode !== 'me' && oMode !== 'sun') || sunTab === 'about' || sunTab === 'orbit') return;
+  if (oMode === 'me' && e.target.closest('a')) e.preventDefault();
+  if (e.target.closest('[data-add]')) { meSel = null; linkOpen = false; paintSun(); setTimeout(() => { const i = $('#opanel input'); if (i) i.focus(); }, 0); return; }
+  const w = e.target.closest('[data-w]');
+  meSel = w ? (meSel === w.dataset.w ? null : w.dataset.w) : null; linkOpen = false; linkNote = ''; paintSun();
+});
+function profileTools(row, panel){
+  const edit = oMode === 'me', who = edit ? O.me : sunOf, me = O.me;
+  const tabs = mk('div', { class: 'oline' }), keys = edit ? ['interests', 'light', 'core', 'about'] : ['interests', 'light', 'core', 'orbit'];
+  tabs.append('( ');
+  keys.forEach((k, i) => { if (i) tabs.append(' · '); tabs.append(obtn(TABS[k], () => { sunTab = k; meSel = null; linkOpen = false; linkNote = ''; paintSun(); }, k === sunTab)); });
+  tabs.append(' )');
+  const shareLines = w => {
+    const sh = sharers(who, sunTab, w), out = [];
+    if (sh.friends.length) { const l = mk('div', { class: 'oline' }); l.append(mk('span', { class: 'quiet' }, 'Also on this planet'), mk('span', { class: 'who' }, sh.friends.map(nm).join(', '))); out.push(l); }
+    if (sh.near.length) { const l = mk('div', { class: 'oline' }); l.append(mk('span', { class: 'quiet' }, 'One connection away'), mk('span', { class: 'who' }, sh.near.map(id => `${nm(id)} (via ${nm(viaOf(id)[0])})`).join(', '))); out.push(l); }
+    if (!out.length) out.push(mk('span', { class: 'quiet' }, 'No one else here yet'));
+    return out;
+  };
+  if (!edit) {
+    const back = () => { if (sunBack === 'explore') { sunBack = null; oMode = 'explore'; exSel = who; drawExplore(); orbitTools(); } else toOrbit(); };
+    row.append(obtn('Back', back), dot(), tabs);
+    if (!friendsOf(me).includes(who)) {
+      const pend = O.requests.some(r => r.from === me && r.to === who);
+      row.append(dot(), pend ? mk('span', { class: 'quiet' }, 'pending') : obtn('Send request', () => { O.requests.push({ from: me, to: who }); oSave(); orbitTools(); }, null, true));
+    }
+    if (sunTab === 'orbit' || !canSee(who, sunTab)) return;
+    if (meSel) {
+      const href = linksOf(who)[linkKey(sunTab, meSel)], l = mk('div', { class: 'oline' });
+      l.append(mk('span', { class: 'who' }, meSel));
+      if (href) { const a = mk('a', { class: 'btn', href, target: '_blank', rel: 'noopener noreferrer' }, 'Open link ↗'); l.append(a); }
+      panel.append(l, ...shareLines(meSel));
+    }
+    return;
+  }
+  if (sunTab === 'about') {
+    const name = mk('input', { class: 'field', maxlength: 40, placeholder: 'Your name', autocomplete: 'off' }); name.value = nm(me);
+    const line1 = mk('input', { class: 'field wide', maxlength: 80, placeholder: 'One line about you', autocomplete: 'off' }); line1.value = O.people[me].about || '';
+    const save = () => { const n = name.value.trim().slice(0, 40); if (n) O.people[me].name = n; O.people[me].about = line1.value.trim().slice(0, 80); oSave(); $('#oas').replaceChildren(); paintSun(); };
+    [name, line1].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') save(); }));
+    row.append(tabs);
+    const r1 = mk('div', { class: 'oline' }), r2 = mk('div', { class: 'oline' });
+    r1.append(name, line1);
+    r2.append(obtn('Save', save, null, true));
+    panel.append(r1, r2);
+    // who can see each page
+    PAGES.forEach(k => {
+      const l = mk('div', { class: 'oline' }), set = v => { const vis = O.people[me].vis || (O.people[me].vis = {}); vis[k] = v; oSave(); orbitTools(); };
+      l.append(mk('span', { class: 'who vislabel' }, TABS[k]), mk('span', {}, '( '), obtn('Public', () => set('public'), visOf(me, k) === 'public'), mk('span', {}, ' · '), obtn('Private', () => set('private'), visOf(me, k) === 'private'), mk('span', {}, ' )'));
+      panel.append(l);
+    });
+    panel.append(mk('span', { class: 'quiet' }, 'Private means only people in your Orbit. Any public page puts you in Explore.'));
+    return;
+  }
+  row.append(tabs);
+  const list = listOf(me, sunTab), links = linksOf(me);
+  if (meSel) {
+    // the picked word: link it to a page you keep up, or remove it
+    const lk = linkKey(sunTab, meSel), href = links[lk], line = mk('div', { class: 'oline' });
+    line.append(mk('span', { class: 'who' }, meSel));
+    if (href) line.append(mk('span', { class: 'quiet linkshow' }, href.replace(/^https:\/\//, '')));
+    line.append(obtn(href ? 'Edit link' : 'Add link', () => { linkOpen = !linkOpen; linkNote = ''; orbitTools(); }, linkOpen), dot(),
+      obtn('Remove', () => { const w = meSel; removing(w, () => { const l = listOf(me, sunTab); l.splice(l.indexOf(w), 1); delete linksOf(me)[lk]; meSel = null; linkOpen = false; }, paintSun); }));
+    panel.append(line, ...shareLines(meSel));
+    if (linkOpen) {
+      const u = mk('input', { class: 'field wide', placeholder: 'https://', autocomplete: 'off', inputmode: 'url' }); u.value = href || '';
+      const note = mk('span', { class: 'quiet' }, linkNote);
+      const saveLink = () => {
+        let ok = null; try { const x = new URL(u.value.trim()); if (x.protocol === 'https:') ok = x.href; } catch (e) {}
+        if (!ok) { linkNote = 'Links need to start with https://'; note.textContent = linkNote; return; }
+        links[lk] = ok; linkOpen = false; linkNote = ''; oSave(); paintSun();
+      };
+      u.addEventListener('keydown', e => { if (e.key === 'Enter') saveLink(); });
+      const l2 = mk('div', { class: 'oline' }); l2.append(u, obtn('Save link', saveLink));
+      if (href) l2.append(obtn('Remove link', () => { delete links[lk]; linkOpen = false; oSave(); paintSun(); }));
+      l2.append(note); panel.append(l2);
+      setTimeout(() => u.focus(), 0);
+    }
+    return;
+  }
+  const inp = mk('input', { class: 'field', placeholder: 'Add your own', maxlength: 32, autocomplete: 'off' });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { addWord(inp.value); setTimeout(() => { const i = $('#opanel input'); if (i) i.focus(); }, 0); } });
+  inp.setAttribute('placeholder', 'Add ' + NOUN[sunTab]);
+  const add = mk('div', { class: 'oline' }); add.append(inp, obtn('+ Add', () => addWord(inp.value), null, true));
+  panel.append(add);
+  // ideas, a shelf at a time
+  const have = new Set(list.map(x => x.toLowerCase()));
+  let pool;
+  if (sunTab === 'interests') {
+    const shelf = mk('div', { class: 'oline' });
+    Object.keys(IDEAS).forEach(k => shelf.append(obtn(k, () => { cat = k; orbitTools(); }, k === cat)));
+    panel.append(shelf); pool = IDEAS[cat];
+  } else pool = sunTab === 'light' ? IDEAS_LIGHT : IDEAS_CORE;
+  const ideas = mk('div', { class: 'oline ideas' });
+  pool.filter(x => !have.has(x.toLowerCase())).forEach(x => ideas.append(obtn('+ ' + x, () => addWord(x))));
+  if (!ideas.childNodes.length) ideas.append(mk('span', { class: 'quiet' }, 'All of these are in'));
+  panel.append(ideas);
+}
+
+// ---- the controls under the drawing, rebuilt from state each time ----
+const mk = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const obtn = (text, fn, pressed, primary) => { const b = mk('button', { class: 'btn' + (primary ? ' primary' : ''), type: 'button' }, text); if (pressed != null) b.setAttribute('aria-pressed', String(pressed)); b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+const dot = () => mk('span', {}, '·');
+function toOrbit(){ cancelAnimationFrame(raf); sunBack = null; exSel = null; meSel = null; linkOpen = false; oMode = 'orbit'; oWith = null; oSel = null; oPanel = null; meSel = null; paintOrbit(); }
+function showMutuals(id){
+  oMode = 'mutuals'; oWith = id; oSel = null; oPanel = null;
+  orbitTools(); play(3000, drawMutuals, orbitTools);
+}
+function orbitTools(){
+  const row = $('#orow'), panel = $('#opanel'), me = O.me, web = webOf(me);
+  row.replaceChildren(); panel.replaceChildren();
+  if (oMode === 'match') {
+    row.append(obtn('Continue', toOrbit));
+  } else if (oMode === 'explore') {
+    row.append(obtn('Back', toOrbit));
+    if (exSel) {
+      const id = exSel, pend = O.requests.some(r => r.from === me && r.to === id), asked = O.requests.find(r => r.from === id && r.to === me);
+      row.append(dot(), mk('span', { class: 'who' }, nm(id)));
+      if (pend) row.append(mk('span', { class: 'quiet' }, '· pending'));
+      else if (asked) row.append(obtn('See request', () => { oMode = 'orbit'; oPanel = 'requests'; exSel = null; paintOrbit(); }));
+      else row.append(obtn('Send request', () => { O.requests.push({ from: me, to: id }); oSave(); drawExplore(); orbitTools(); }, null, true));
+      row.append(obtn('View', () => { sunBack = 'explore'; oMode = 'sun'; sunOf = id; sunTab = 'interests'; meSel = null; paintSun(); }));
+    }
+  } else if (oMode === 'mutuals') {
+    row.append(obtn('Back', toOrbit), dot(), obtn('Play again', () => showMutuals(oWith)));
+    // introductions: someone in your orbit who'd get along with them, going by interests
+    const them = oWith, mine = friendsOf(me).filter(f => f !== them && !friendsOf(them).includes(f) && !O.requests.some(r => (r.from === f && r.to === them) || (r.from === them && r.to === f)));
+    const ideas = mine.map(f => ({ f, s: sharedOf(f, them) })).filter(x => x.s.length).sort((a, b) => b.s.length - a.s.length || byName(a.f, b.f)).slice(0, 2);
+    const done = Object.keys(intro).filter(k => k.endsWith('>' + them)).map(k => k.split('>')[0]);
+    [...ideas.map(x => x.f), ...done.filter(f => !ideas.some(x => x.f === f))].forEach(f => {
+      const s = sharedOf(f, them), line = mk('div', { class: 'oline' });
+      line.append(mk('span', { class: 'quiet' }, 'Introduce'), mk('span', { class: 'who' }, nm(f)), mk('span', { class: 'quiet' }, 'to'), mk('span', { class: 'who' }, nm(them)),
+        mk('span', { class: 'quiet' }, '· both into ' + s.slice(0, 2).join(' and ')));
+      if (intro[f + '>' + them]) line.append(mk('span', { class: 'quiet' }, '· introduced'));
+      else line.append(obtn('Introduce', () => { O.requests.push({ from: f, to: them, via: me }); intro[f + '>' + them] = 1; oSave(); orbitTools(); }));
+      panel.append(line);
+    });
+  } else if (oMode === 'me' || oMode === 'sun') {
+    profileTools(row, panel);
+  } else if (edit && edit.what === 'orbit') {
+    const c = oSel && oSel.c && web.circles.find(x => x.id === oSel.c), g = oSel && oSel.p && isGuest(oSel.p) ? oSel.p : null;
+    if (c) {
+      const inp = mk('input', { class: 'field', maxlength: 30, autocomplete: 'off' }); inp.value = c.name;
+      const rename = () => { const v = inp.value.trim().slice(0, 30); if (v) { c.name = v; oSave(); paintOrbit(); } };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') rename(); });
+      row.append(inp, obtn('Rename', rename), dot(), obtn('Remove circle', () => { const id = c.id, n = c.name; removing(n, () => { webOf(me).circles = webOf(me).circles.filter(x => x.id !== id); oSel = null; }, paintOrbit); }));
+    } else if (g) {
+      row.append(mk('span', { class: 'who' }, gname(g)), obtn('Remove', () => { const n = gname(g); removing(n, () => { O.guests[me] = guestsOf(me).filter(x => x.id !== g); delete webOf(me).pos[g]; oSel = null; }, paintOrbit); }));
+    } else {
+      row.append(obtn('+ New circle', () => { oPanel = oPanel === 'circle' ? null : 'circle'; orbitTools(); }, oPanel === 'circle', true), mk('span', { class: 'quiet' }, 'Drag people and circles · drag a circle\'s edge dot to resize'));
+    }
+    if (oPanel === 'circle') {
+      const inp = mk('input', { class: 'field', placeholder: 'Circle name', maxlength: 30, autocomplete: 'off' });
+      const add = () => {
+        const v = inp.value.trim().slice(0, 30); if (!v) return;
+        const k = web.circles.length, a = -Math.PI / 2 + k * 2.39996;
+        web.circles.push({ id: 'c' + (++O.n), name: v, x: Math.round(CX + Math.cos(a) * 330), y: Math.round(clamp(CY + Math.sin(a) * 250, 170, H - 170)), r: 150 });
+        oPanel = null; oSave(); paintOrbit();
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+      panel.append(inp, obtn('+ Add', add, null, true));
+      setTimeout(() => inp.focus(), 0);
+    }
+  } else if (oSel && oSel.p && isGuest(oSel.p)) {
+    const id = oSel.p, note = mk('span', { class: 'quiet' });
+    row.append(mk('span', { class: 'who' }, gname(id)), mk('span', { class: 'quiet' }, 'Not on Sol yet'), obtn('Invite', () => {
+      const link = location.href.split('#')[0] + '#make';
+      Promise.resolve().then(() => navigator.clipboard.writeText(link)).then(() => { note.textContent = 'Invite link copied'; }, () => { note.textContent = link; });
+    }, null, true), dot(), obtn('Remove', () => { const n = gname(id); removing(n, () => { O.guests[me] = guestsOf(me).filter(g => g.id !== id); delete webOf(me).pos[id]; oSel = null; }, paintOrbit); }), note);
+  } else if (oSel && oSel.p) {
+    const id = oSel.p;
+    row.append(mk('span', { class: 'who' }, nm(id)), obtn('View', () => { oMode = 'sun'; sunOf = id; sunTab = 'interests'; oSel = null; paintSun(); }), obtn('Mutuals', () => showMutuals(id)), dot(),
+      obtn('Remove', () => { removing(nm(id), () => { O.links = O.links.filter(l => !(l.includes(me) && l.includes(id))); delete webOf(me).pos[id]; delete webOf(id).pos[me]; oSel = null; }, paintOrbit); }));
+  } else if (oSel && oSel.c) {
+    const c = web.circles.find(x => x.id === oSel.c);
+    if (!c) { oSel = null; return orbitTools(); }
+    const inp = mk('input', { class: 'field', maxlength: 30, autocomplete: 'off' }); inp.value = c.name;
+    const rename = () => { const v = inp.value.trim().slice(0, 30); if (v) { c.name = v; oSave(); paintOrbit(); } };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') rename(); });
+    row.append(inp, obtn('Rename', rename), dot(), obtn('Remove', () => { web.circles = web.circles.filter(x => x !== c); oSel = null; oSave(); paintOrbit(); }));
+  } else {
+    const inbox = O.requests.filter(r => r.to === me);
+    row.append(obtn(`Requests ( ${inbox.length} )`, () => { oPanel = oPanel === 'requests' ? null : 'requests'; orbitTools(); }, oPanel === 'requests'),
+      obtn('+ Add someone', () => { oPanel = oPanel === 'add' ? null : 'add'; orbitTools(); }, oPanel === 'add', true),
+      dot(), obtn('Explore', () => { oMode = 'explore'; oPanel = null; oSel = null; exSel = null; drawExplore(); orbitTools(); }),
+      obtn('Edit your profile', () => { oMode = 'me'; sunOf = O.me; oPanel = null; oSel = null; startEdit('profile', 'orbit'); paintSun(); }, null, true),
+      obtn('Arrange', () => { oSel = null; oPanel = null; startEdit('orbit', 'orbit'); paintOrbit(); }));
+    if (oPanel === 'requests') {
+      if (!inbox.length) panel.append(mk('span', { class: 'quiet' }, 'No requests'));
+      inbox.forEach(r => {
+        const line = mk('div', { class: 'oline' }), pick = chips[r.from] || (chips[r.from] = []);
+        line.append(mk('span', { class: 'who' }, nm(r.from)));
+        if (r.via) line.append(mk('span', { class: 'quiet' }, 'via ' + nm(r.via)));
+        else if (viaOf(r.from).length) line.append(mk('span', { class: 'quiet' }, viaText(r.from)));
+        if (web.circles.length) {
+          const wrap = mk('span', {}, '( ');
+          web.circles.forEach((c, i) => {
+            if (i) wrap.append(' · ');
+            wrap.append(obtn(c.name, () => { const j = pick.indexOf(c.id); if (j < 0) pick.push(c.id); else pick.splice(j, 1); orbitTools(); }, pick.includes(c.id)));
+          });
+          wrap.append(' )'); line.append(wrap);
+        }
+        line.append(obtn('Accept', () => {
+          O.requests = O.requests.filter(x => x !== r);
+          O.links.push([me, r.from]);
+          web.pos[r.from] = slotIn(web.circles.filter(c => pick.includes(c.id)), web);
+          const tw = webOf(r.from); if (!tw.pos[me]) tw.pos[me] = slotIn([], tw);
+          delete chips[r.from]; oSave();
+          // the fun part: how much you two have in common
+          oMode = 'match'; oWith = r.from; oPanel = null; fresh = r.from;
+          orbitTools(); play(3400, drawMatch);
+        }), obtn('Decline', () => { O.requests = O.requests.filter(x => x !== r); delete chips[r.from]; oSave(); orbitTools(); }));
+        panel.append(line);
+      });
+    }
+    if (oPanel === 'add') {
+      const open = Object.keys(O.people).filter(id => id !== me && !friendsOf(me).includes(id) && !O.requests.some(x => (x.from === me && x.to === id) || (x.from === id && x.to === me))).sort(byName);
+      const dl = mk('datalist', { id: 'odir' }); open.forEach(id => dl.append(mk('option', { value: nm(id) })));
+      const inp = mk('input', { class: 'field', list: 'odir', placeholder: 'Name', autocomplete: 'off' }), note = mk('span', { class: 'quiet' });
+      const send = () => {
+        const v = inp.value.trim().toLowerCase(), id = open.find(x => nm(x).toLowerCase() === v);
+        if (!id) {
+          const typed = inp.value.trim().slice(0, 40); if (!typed) return;
+          note.replaceChildren(mk('span', {}, 'Not on Sol yet · '), obtn('Add to your Orbit anyway', () => {
+            const gid = 'g' + (++O.n); guestsOf(me).push({ id: gid, name: typed }); web.pos[gid] = slotIn([], web); fresh = gid; oPanel = null; oSave(); paintOrbit();
+          }, null, true));
+          return;
+        }
+        O.requests.push({ from: me, to: id }); oSave(); oPanel = null; paintOrbit();
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+      inp.addEventListener('input', () => { note.textContent = ''; });
+      panel.append(dl, inp, obtn('Send request', send, null, true), note);
+      setTimeout(() => inp.focus(), 0);
+    }
+    if (oPanel === 'circle') {
+      const inp = mk('input', { class: 'field', placeholder: 'Circle name', maxlength: 30, autocomplete: 'off' });
+      const add = () => {
+        const v = inp.value.trim().slice(0, 30); if (!v) return;
+        const k = web.circles.length, a = -Math.PI / 2 + k * 2.39996;
+        web.circles.push({ id: 'c' + (++O.n), name: v, x: Math.round(CX + Math.cos(a) * 330), y: Math.round(clamp(CY + Math.sin(a) * 250, 170, H - 170)), r: 150 });
+        oSave(); oPanel = null; paintOrbit();
+      };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
+      panel.append(inp, obtn('Add', add));
+      setTimeout(() => inp.focus(), 0);
+    }
+  }
+  // prototype only: step into any sample person's shoes to send and accept requests from both sides
+  const as = $('#oas');
+  if (as.options.length !== Object.keys(O.people).length) { as.replaceChildren(...Object.keys(O.people).sort(byName).map(id => mk('option', { value: id }, nm(id)))); }
+  as.value = me;
+}
+// ---- edit sessions: changes show live, are kept only on Save, and Discard puts everything back ----
+let edit = null, leaveTo = null, toastTimer = 0;
+const NAMES = { interests: 'Planets', light: 'Adjectives', core: 'Elements', about: 'About' };
+function editLabel(){ return !edit ? '' : edit.what === 'orbit' ? 'Editing your Orbit' : `Editing your ${NAMES[sunTab] || 'profile'}`; }
+function editBar(){
+  const bar = $('#editbar');
+  document.body.classList.toggle('editing', !!edit);
+  if (!edit) return;
+  $('#ebl').textContent = editLabel();
+  $('#ebd').textContent = edit.dirty ? '· Unsaved changes' : '· No changes yet';
+  bar.classList.toggle('dirty', edit.dirty);
+}
+function startEdit(what, returnTo){
+  edit = { what, returnTo: returnTo || 'orbit', snap: JSON.stringify(O), dirty: false };
+  editBar();
+}
+function endEdit(keep){
+  if (!edit) return;
+  const back = edit.returnTo;
+  if (keep) persist(); else O = JSON.parse(edit.snap);
+  edit = null; editBar(); closeLeave();
+  toast(keep ? 'Saved' : 'Changes discarded');
+  meSel = null; linkOpen = false; oSel = null; oPanel = null; fresh = null;
+  if (leaveTo !== null) { const h = leaveTo; leaveTo = null; if (location.hash.slice(1) === h) go(); else location.hash = h; return; }
+  if (back === 'orbit') { oMode = 'orbit'; paintOrbit(); }
+  else if (back === 'interests') { history.replaceState(null, '', location.pathname + location.search); go(); }
+  else if (location.hash.slice(1) === back) go(); else location.hash = back;
+}
+// trying to leave mid-edit: straight out if nothing changed, otherwise ask
+function requestLeave(target){
+  if (!edit) return true;
+  if (!edit.dirty) { const t = target; endEdit(false); if (t != null) { if (location.hash.slice(1) === t) go(); else location.hash = t; } return false; }
+  leaveTo = target == null ? null : target;
+  $('#leave').hidden = false; $('#leave .btn.primary').focus();
+  return false;
+}
+function closeLeave(){ $('#leave').hidden = true; }
+function toast(text, undo){
+  const t = $('#toast'); clearTimeout(toastTimer);
+  t.replaceChildren(mk('span', {}, text));
+  if (undo) t.append(mk('span', {}, ' · '), obtn('Undo', () => { undo(); t.hidden = true; }));
+  t.hidden = false; toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
+}
+// any remove inside a session can be taken back for a few seconds
+function removing(label, fn, repaint){
+  const before = JSON.stringify(O); fn(); oSave(); repaint();
+  toast('Removed ' + label, () => { O = JSON.parse(before); oSave(); repaint(); });
+}
+$('#ebs').addEventListener('click', e => { e.stopPropagation(); endEdit(true); });
+$('#ebx').addEventListener('click', e => { e.stopPropagation(); endEdit(false); });
+$('#lvs').addEventListener('click', e => { e.stopPropagation(); endEdit(true); });
+$('#lvd').addEventListener('click', e => { e.stopPropagation(); endEdit(false); });
+$('#lvk').addEventListener('click', e => { e.stopPropagation(); leaveTo = null; closeLeave(); });
+document.addEventListener('keydown', e => {
+  if (!edit) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); endEdit(true); }
+  else if (e.key === 'Escape' && !e.target.matches('input')) { e.preventDefault(); e.stopImmediatePropagation(); if (!$('#leave').hidden) { leaveTo = null; closeLeave(); } else requestLeave(null); }
+}, true);
+
+$('#oas').addEventListener('change', e => { cancelAnimationFrame(raf); O.me = e.target.value; oSel = null; oPanel = null; oMode = 'orbit'; oWith = null; oSave(); paintOrbit(); });
+$('#oreset').addEventListener('click', e => { e.stopPropagation(); cancelAnimationFrame(raf); O = seed(); oSel = oPanel = oWith = null; oMode = 'orbit'; chips = {}; intro = {}; oSave(); paintOrbit(); });
+
+function openOrbit(){
+  view = 'orbit';
+  document.body.classList.remove('making'); document.body.classList.add('orbiting'); document.body.dataset.view = 'orbit';
+  pinned = null; svg.classList.remove('focus');
+  O = O || oLoad() || seed();
+  cancelAnimationFrame(raf); oMode = 'orbit'; oWith = null;
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'orbit')));
+  if (pendingEdit) { O.me = 'lindsay'; oMode = 'me'; sunOf = O.me; sunTab = pendingEdit.tab; meSel = null; const f = pendingEdit.focus; startEdit('profile', pendingEdit.from || 'orbit'); pendingEdit = null; document.body.classList.remove('making'); document.body.classList.add('orbiting'); document.body.dataset.view = 'orbit'; paintSun(); if (f) setTimeout(() => { const i = $('#opanel input'); if (i) i.focus(); }, 0); return; }
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'orbit')));
+  paintOrbit();
+  const main = $('main');
+  if (main.scrollWidth > main.clientWidth) { main.scrollLeft = (main.scrollWidth - main.clientWidth) / 2; main.scrollTop = (main.scrollHeight - main.clientHeight) / 2; }
+}
+
+// drag people and circles; a tap without moving picks
+svg.addEventListener('pointerdown', e => {
+  if (!orbiting() || oMode !== 'orbit') return;
+  if (e.target.closest('[data-add]')) { oSel = null; oPanel = edit ? 'circle' : 'add'; paintOrbit(); return; }
+  const t = e.target, p = t.closest('[data-p]'), h = t.closest('[data-h]'), c = t.closest('[data-c]'), web = webOf(O.me), q = at(e);
+  const base = { sx: e.clientX, sy: e.clientY, moved: false };
+  const arranging = !!(edit && edit.what === 'orbit');
+  if (!arranging && (h || (c && !p))) return;
+  if (p) { const pos = web.pos[p.dataset.p]; oDrag = { ...base, k: 'p', id: p.dataset.p, dx: pos[0] - q.x, dy: pos[1] - q.y, still: !arranging }; }
+  else if (h) oDrag = { ...base, k: 'h', id: h.dataset.h };
+  else if (c) { const cc = web.circles.find(x => x.id === c.dataset.c); oDrag = { ...base, k: 'c', id: cc.id, dx: cc.x - q.x, dy: cc.y - q.y }; }
+  else { if (oSel || oPanel) { oSel = null; oPanel = null; paintOrbit(); } return; }
+  e.preventDefault(); svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener('pointermove', e => {
+  if (!oDrag || !orbiting()) return;
+  if (oDrag.still || (!oDrag.moved && Math.hypot(e.clientX - oDrag.sx, e.clientY - oDrag.sy) < 4)) return;
+  oDrag.moved = true;
+  const web = webOf(O.me), q = at(e);
+  if (oDrag.k === 'p') web.pos[oDrag.id] = [Math.round(clamp(q.x + oDrag.dx, 20, W - 20)), Math.round(clamp(q.y + oDrag.dy, 20, H - 20))];
+  else { const cc = web.circles.find(x => x.id === oDrag.id);
+    if (oDrag.k === 'c') { cc.x = Math.round(clamp(q.x + oDrag.dx, 0, W)); cc.y = Math.round(clamp(q.y + oDrag.dy, 0, H)); }
+    else cc.r = Math.round(clamp(Math.hypot(q.x - cc.x, q.y - cc.y), 60, 440)); }
+  paintOrbit();
+});
+svg.addEventListener('pointerup', () => {
+  if (!oDrag) return;
+  const d = oDrag; oDrag = null;
+  if (d.moved) { oSave(); return; }
+  oSel = d.k === 'p' ? { p: d.id } : { c: d.id }; oPanel = null; paintOrbit();
+});
+document.addEventListener('keydown', e => {
+  if (!orbiting() || e.target.matches('input, select')) return;
+  if (e.key === 'Escape') toOrbit();
+});
+
+
+// ---- routing: #adjectives, #identities, #orbit, #make ----
+let curHash = location.hash.slice(1);
+const go = () => { const h = location.hash.slice(1); curHash = h; if (h === 'make') openMaker(); else if (h === 'orbit') openOrbit(); else render(VIEWS[h] ? h : 'interests'); };
+document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  if (edit) { requestLeave(b.dataset.v); return; }
+  if (b.dataset.v === 'interests') { history.replaceState(null, '', location.pathname + location.search); render('interests'); }
+  else location.hash = b.dataset.v;
+}));
+const TABOF = { interests: 'interests', adjectives: 'light', identities: 'core' };
+$('#vadd').addEventListener('click', e => { e.stopPropagation(); pendingEdit = { tab: TABOF[view] || 'interests', focus: true, from: view }; if (location.hash === '#orbit') openOrbit(); else location.hash = 'orbit'; });
+$('#vedit').addEventListener('click', e => { e.stopPropagation(); pendingEdit = { tab: TABOF[view] || 'interests', focus: false, from: view }; if (location.hash === '#orbit') openOrbit(); else location.hash = 'orbit'; });
+$('#plus').addEventListener('click', e => { e.stopPropagation(); if (edit) { requestLeave('make'); return; } location.hash = 'make'; });
+$('#close').addEventListener('click', e => { e.stopPropagation(); if (view === 'interests') { history.replaceState(null, '', location.pathname + location.search); go(); } else location.hash = view; });
+window.addEventListener('hashchange', () => {
+  // mid-edit, leaving asks first; the address goes back until it's settled
+  if (edit) { const t = location.hash.slice(1); history.replaceState(null, '', curHash ? '#' + curHash : location.pathname + location.search); requestLeave(t); return; }
+  go();
+});
+go();
+}
+
+</script>
+</body>
+</html>
