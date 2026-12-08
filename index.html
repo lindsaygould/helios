@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-fam
 .top{top:0}.foot{bottom:0;padding-top:0;padding-bottom:22px}
 .top .label{justify-self:center}.foot .r{justify-self:end}.foot .c{justify-self:center}
 main{position:fixed;inset:0;display:grid;place-items:center;padding:78px var(--edge) 64px}
-svg{width:100%;height:100%;overflow:visible}
+#web{width:100%;height:100%;overflow:visible}
 :root{--graphite:#76746d;--graphite-soft:#a9a79f}
 .edge{stroke:var(--graphite);stroke-width:1;fill:none;stroke-linecap:round;opacity:.85;transition:stroke .25s,opacity .25s}
 .edge.ghost{stroke:var(--graphite-soft);stroke-width:.7;opacity:.55}
@@ -50,7 +50,7 @@ svg.focus .node.on.leaf text{fill:var(--pen)}
   .top{grid-template-columns:1fr auto}
   .foot{grid-template-columns:1fr 1fr}.foot .c{display:none}
   main{display:block;overflow:auto;-webkit-overflow-scrolling:touch;padding:0}
-  svg{width:1040px;height:auto;max-width:none;margin:124px 24px 70px}
+  #web{width:1040px;height:auto;max-width:none;margin:124px 24px 70px}
   .hint{display:block!important}
 }
 .hint{display:none}
@@ -82,7 +82,7 @@ body:not(.making) .picker,body:not(.making) .toolbar{display:none}
 .toolbar .field{width:170px;text-align:left}
 .toolbar .hint{display:block;width:100%;text-align:center;color:var(--rule)}
 body.making main{position:fixed;inset:0;display:grid;padding:78px var(--edge) 130px;overflow:hidden}
-body.making svg{width:100%;height:100%;max-width:none;margin:0;touch-action:none}
+body.making #web{width:100%;height:100%;max-width:none;margin:0;touch-action:none}
 .node circle.grab{fill:transparent;stroke:none}
 body.making .node{cursor:grab}
 .hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer;pointer-events:stroke}
@@ -93,7 +93,7 @@ body.making .node{cursor:grab}
   .top{grid-template-columns:1fr auto;row-gap:12px}.top .label{grid-column:1/-1;grid-row:2;justify-self:center}
   /* phone: the canvas keeps its size; drag a word to move it, drag the paper to look around */
   body.making main{display:block;overflow:auto;padding:0;touch-action:auto}
-  body.making svg{width:900px;height:auto;margin:110px 20px 190px;touch-action:auto}
+  body.making #web{width:900px;height:auto;margin:110px 20px 190px;touch-action:auto}
   body.making .node{touch-action:none}
 }
 
@@ -108,7 +108,7 @@ body:not(.orbiting) .otools{display:none}
 .demo select{all:unset;cursor:pointer;color:var(--muted);border-bottom:1px solid var(--rule);padding:0 2px}
 .ideas .btn{color:var(--muted)}.ideas .btn:hover{color:var(--pen)}
 body.orbiting main{position:fixed;inset:0;display:grid;padding:78px var(--edge) 170px;overflow:hidden}
-body.orbiting svg{width:100%;height:100%;max-width:none;margin:0}
+body.orbiting #web{width:100%;height:100%;max-width:none;margin:0}
 body.orbiting .node{touch-action:none}
 .ring{fill:none;stroke:var(--graphite);stroke-width:1;stroke-dasharray:2 6;stroke-linecap:round;opacity:.85}
 .clabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:#77756e;cursor:grab}
@@ -155,18 +155,37 @@ body:not(.making):not(.orbiting) main{padding-bottom:104px}
 .ghost:hover circle{stroke:var(--pen)}.ghost:hover text{fill:var(--pen)!important}
 .node.guest circle:not(.grab){fill:var(--paper);stroke:var(--muted);stroke-dasharray:2 2}
 .vislabel{display:inline-block;min-width:90px;text-align:right}
+/* icons beside plain labels */
+.ic{width:12px;height:12px;vertical-align:-1px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.corner.ibtn{display:inline-flex;align-items:center;margin-left:14px;padding:4px}.corner.ibtn .ic{width:16px;height:16px;margin:0}
+#plus[hidden]{display:none!important}
+.views button .ic{width:10px;height:10px;margin-right:5px}
+.demo{display:none!important}
+.hintline{margin:0;text-align:center;color:var(--muted);text-transform:none;letter-spacing:.04em;font-size:11px}
+.vtools{flex-direction:column;align-items:center;gap:10px}
+.leavecard.wide{max-width:560px;width:min(92vw,560px);text-align:left;max-height:86vh;overflow:auto}
+.leavecard.wide .leaveh{text-align:center}
+.guide{display:grid;gap:10px;margin:14px 0 4px}
+.grow{display:grid;grid-template-columns:20px 110px 1fr;align-items:baseline;gap:6px;font-family:var(--mono);font-size:12px}
+.grow .ic{width:14px;height:14px;color:var(--pen)}.gt{color:var(--ink);text-transform:uppercase;letter-spacing:.12em;font-size:10px}.gd{color:var(--muted)}
+.sect{margin:18px 0 8px;color:var(--ink)}
+.setgrid{display:grid;gap:10px}.setgrid .field{width:100%;text-align:left}
+.visgrid{display:grid;gap:6px}.visgrid .oline{justify-content:flex-start}.visgrid .ic{color:var(--muted)}
+.leaverow.wrap{flex-wrap:wrap;justify-content:flex-start;align-items:baseline}
+.sel{all:unset;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--rule);padding:0 2px}
+.btn .ic{margin-right:5px}
 /* Rise */
 .rtools{position:fixed;left:50%;transform:translateX(-50%);bottom:46px;z-index:3;display:none;flex-direction:column;align-items:center;gap:12px;width:min(94vw,900px)}
 body.rising .rtools{display:flex}
 body.rising main{position:fixed;inset:0;display:grid;padding:78px var(--edge) 260px;overflow:hidden}
-body.rising svg{width:100%;height:100%;max-width:none;margin:0}
+body.rising #web{width:100%;height:100%;max-width:none;margin:0}
 body.rising .views,body.rising #plus,body.rising .vtools{visibility:hidden}
 body.rising #close{display:block}
 .rq{margin:0;font-family:var(--serif);font-weight:300;font-size:26px;letter-spacing:.01em;color:var(--ink);text-transform:none}
 .rdots{display:flex;gap:8px}.rdots span{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted)}
 .rdots span.done{background:var(--muted)}.rdots span.on{background:var(--pen);border-color:var(--pen)}
 .node.center.placeholder text{fill:var(--rule)}
-@media (max-width:760px){body.rising main{display:block;overflow:auto;padding:0}body.rising svg{width:900px;height:auto;margin:110px 20px 320px}.rq{font-size:22px}}
+@media (max-width:760px){body.rising main{display:block;overflow:auto;padding:0}body.rising #web{width:900px;height:auto;margin:110px 20px 320px}.rq{font-size:22px}}
 /* edit sessions */
 .editbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;display:none;align-items:baseline;gap:12px;background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:8px 10px 8px 18px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
 body.editing .editbar{display:flex}
@@ -196,12 +215,12 @@ a .node.link:hover text{fill:var(--pen)}
 @media (max-width:760px){
   .otools{bottom:40px}
   body.orbiting main{display:block;overflow:auto;padding:0}
-  body.orbiting svg{width:900px;height:auto;margin:110px 20px 260px}
+  body.orbiting #web{width:900px;height:auto;margin:110px 20px 260px}
 }
 </style>
 </head>
 <body>
-<header class="top"><span class="wm">Helios</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Rise" title="Rise">+</button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
+<header class="top"><span class="wm">Helios</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Rise" title="Rise" hidden>+</button><button class="corner ibtn" id="helpbtn" aria-label="How Helios works" title="How Helios works"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 6.3v3.5"/><circle cx="7" cy="4.4" r=".4" fill="currentColor"/></svg></button><button class="corner ibtn" id="setbtn" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5h10M2 9.5h10"/><circle cx="5" cy="4.5" r="1.4" fill="var(--paper)"/><circle cx="9" cy="9.5" r="1.4" fill="var(--paper)"/></svg></button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
 <main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lindsay Gould, as a web"></svg></main>
 
 <div class="picker" hidden>
@@ -229,7 +248,9 @@ a .node.link:hover text{fill:var(--pen)}
   <div class="orow demo"><span>Prototype · sample people · viewing as</span><select id="oas" aria-label="Viewing as"></select><button class="btn" id="oreset" type="button">Reset</button></div>
 </div>
 
-<div class="vtools micro"><button class="btn primary" id="vadd" type="button">+ Add</button><button class="btn" id="vedit" type="button">Edit</button></div>
+<div class="vtools micro"><p class="quiet hintline" id="vhint"></p><div class="oline"><button class="btn primary" id="vadd" type="button" title="Add"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg><span>Add</span></button><button class="btn" id="vedit" type="button" title="Edit"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 11.5l.8-3L9.6 2.2l2.2 2.2-6.3 6.3z"/></svg><span>Edit</span></button></div></div>
+<div class="leave" id="help" hidden role="dialog" aria-modal="true" aria-label="How Helios works"><div class="leavecard wide" id="helpcard"></div></div>
+<div class="leave" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="leavecard wide" id="setcard"></div></div>
 
 <div class="editbar micro" id="editbar"><span id="ebl"></span> <span id="ebd" class="quiet"></span><button class="btn" id="ebx" type="button">Discard</button><button class="btn primary" id="ebs" type="button">Save</button></div>
 <div class="leave" id="leave" hidden role="dialog" aria-modal="true" aria-labelledby="lvt"><div class="leavecard"><p class="leaveh" id="lvt">Save your changes?</p><p class="micro quiet">You have edits that haven't been saved.</p><div class="micro leaverow"><button class="btn primary" id="lvs" type="button">Save</button><button class="btn" id="lvd" type="button">Discard</button><button class="btn" id="lvk" type="button">Keep editing</button></div></div></div>
@@ -343,13 +364,17 @@ function render(name){
   document.body.dataset.view = name;
   svg.classList.remove('focus');
   svg.setAttribute('viewBox', '60 70 1180 830');
-  draw(withEdits(name), false);
+  { const P = (typeof O !== 'undefined' && O) || oLoad();
+    if (P && P.me && P.me !== 'lindsay' && P.people[P.me]) { O = O || P; draw(personGraph(O.me, name), false); }
+    else draw(withEdits(name), false); }
+  setHint(HINT[name] || '');
   // fit the drawing to the window
-  { const bb = svg.getBBox(), p = 16; svg.setAttribute('viewBox', `${bb.x - p} ${bb.y - p} ${bb.width + 2 * p} ${bb.height + 2 * p}`); }
+  // fit the drawing, but never blow a small map up past the size of a full one
+  { const bb = svg.getBBox(), p = 16, vw = Math.max(bb.width + 2 * p, 1150), vh = Math.max(bb.height + 2 * p, 700), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2; svg.setAttribute('viewBox', `${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`); }
   svg.querySelectorAll('.node').forEach(g => {
     g.addEventListener('mouseenter', () => { if (!pinned) focus(g.dataset.id); });
     g.addEventListener('mouseleave', () => { if (!pinned) focus(null); });
-    g.addEventListener('click', e => { const n = byId[g.dataset.id]; if (n.href && e.target.closest('a')) return; e.stopPropagation(); pinned = pinned === g.dataset.id ? null : g.dataset.id; focus(pinned); });
+    g.addEventListener('click', e => { const n = byId[g.dataset.id]; if (n.href && e.target.closest('a')) return; e.stopPropagation(); pinned = pinned === g.dataset.id ? null : g.dataset.id; focus(pinned); hintFor(pinned && n.kind !== 'center' ? n.label : null); });
     g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new Event('click')); } });
   });
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === name)));
@@ -369,7 +394,7 @@ function focus(id){
   svg.querySelectorAll('.node').forEach(g => g.classList.toggle('on', keep.has(g.dataset.id)));
   svg.classList.add('focus');
 }
-document.addEventListener('click', () => { if (document.body.classList.contains('making')) return; pinned = null; focus(null); });
+document.addEventListener('click', () => { if (document.body.classList.contains('making')) return; if (pinned) { pinned = null; focus(null); if (VIEWS[view]) setHint(HINT[view] || ''); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.body.classList.contains('making')) { pinned = null; focus(null); } });
 
 // ---- make your own: plain rules, nothing guessed ----
@@ -940,7 +965,8 @@ svg.addEventListener('click', e => {
 });
 function profileTools(row, panel){
   const edit = oMode === 'me', who = edit ? O.me : sunOf, me = O.me;
-  const tabs = mk('div', { class: 'oline' }), keys = edit ? ['interests', 'light', 'core', 'about'] : ['interests', 'light', 'core', 'orbit'];
+  if (edit && sunTab === 'about') sunTab = 'interests';
+  const tabs = mk('div', { class: 'oline' }), keys = edit ? ['interests', 'light', 'core'] : ['interests', 'light', 'core', 'orbit'];
   tabs.append('( ');
   keys.forEach((k, i) => { if (i) tabs.append(' · '); tabs.append(obtn(TABS[k], () => { sunTab = k; meSel = null; linkOpen = false; linkNote = ''; paintSun(); }, k === sunTab)); });
   tabs.append(' )');
@@ -953,7 +979,7 @@ function profileTools(row, panel){
   };
   if (!edit) {
     const back = () => { if (sunBack === 'explore') { sunBack = null; oMode = 'explore'; exSel = who; drawExplore(); orbitTools(); } else toOrbit(); };
-    row.append(obtn('Back', back), dot(), tabs);
+    row.append(ibtn('back', 'Back', back), dot(), tabs);
     if (!friendsOf(me).includes(who)) {
       const pend = O.requests.some(r => r.from === me && r.to === who);
       row.append(dot(), pend ? mk('span', { class: 'quiet' }, 'pending') : obtn('Send request', () => { O.requests.push({ from: me, to: who }); oSave(); orbitTools(); }, null, true));
@@ -1046,7 +1072,7 @@ function orbitTools(){
   if (oMode === 'match') {
     row.append(obtn('Continue', toOrbit));
   } else if (oMode === 'explore') {
-    row.append(obtn('Back', toOrbit));
+    row.append(ibtn('back', 'Back', toOrbit));
     if (exSel) {
       const id = exSel, pend = O.requests.some(r => r.from === me && r.to === id), asked = O.requests.find(r => r.from === id && r.to === me);
       row.append(dot(), mk('span', { class: 'who' }, nm(id)));
@@ -1056,7 +1082,7 @@ function orbitTools(){
       row.append(obtn('View', () => { sunBack = 'explore'; oMode = 'sun'; sunOf = id; sunTab = 'interests'; meSel = null; paintSun(); }));
     }
   } else if (oMode === 'mutuals') {
-    row.append(obtn('Back', toOrbit), dot(), obtn('Play again', () => showMutuals(oWith)));
+    row.append(ibtn('back', 'Back', toOrbit), dot(), obtn('Play again', () => showMutuals(oWith)));
     // introductions: someone in your orbit who'd get along with them, going by interests
     const them = oWith, mine = friendsOf(me).filter(f => f !== them && !friendsOf(them).includes(f) && !O.requests.some(r => (r.from === f && r.to === them) || (r.from === them && r.to === f)));
     const ideas = mine.map(f => ({ f, s: sharedOf(f, them) })).filter(x => x.s.length).sort((a, b) => b.s.length - a.s.length || byName(a.f, b.f)).slice(0, 2);
@@ -1103,7 +1129,7 @@ function orbitTools(){
     }, null, true), dot(), obtn('Remove', () => { const n = gname(id); removing(n, () => { O.guests[me] = guestsOf(me).filter(g => g.id !== id); delete webOf(me).pos[id]; oSel = null; }, paintOrbit); }), note);
   } else if (oSel && oSel.p) {
     const id = oSel.p;
-    row.append(mk('span', { class: 'who' }, nm(id)), obtn('View', () => { oMode = 'sun'; sunOf = id; sunTab = 'interests'; oSel = null; paintSun(); }), obtn('Mutuals', () => showMutuals(id)), dot(),
+    row.append(mk('span', { class: 'who' }, nm(id)), ibtn('view', 'View their sun', () => { oMode = 'sun'; sunOf = id; sunTab = 'interests'; oSel = null; paintSun(); }), ibtn('mutuals', 'Mutuals', () => showMutuals(id)), dot(),
       obtn('Remove', () => { removing(nm(id), () => { O.links = O.links.filter(l => !(l.includes(me) && l.includes(id))); delete webOf(me).pos[id]; delete webOf(id).pos[me]; oSel = null; }, paintOrbit); }));
   } else if (oSel && oSel.c) {
     const c = web.circles.find(x => x.id === oSel.c);
@@ -1114,11 +1140,11 @@ function orbitTools(){
     row.append(inp, obtn('Rename', rename), dot(), obtn('Remove', () => { web.circles = web.circles.filter(x => x !== c); oSel = null; oSave(); paintOrbit(); }));
   } else {
     const inbox = O.requests.filter(r => r.to === me);
-    row.append(obtn(`Requests ( ${inbox.length} )`, () => { oPanel = oPanel === 'requests' ? null : 'requests'; orbitTools(); }, oPanel === 'requests'),
-      obtn('+ Add someone', () => { oPanel = oPanel === 'add' ? null : 'add'; orbitTools(); }, oPanel === 'add', true),
-      dot(), obtn('Explore', () => { oMode = 'explore'; oPanel = null; oSel = null; exSel = null; drawExplore(); orbitTools(); }),
-      obtn('Edit your profile', () => { oMode = 'me'; sunOf = O.me; oPanel = null; oSel = null; startEdit('profile', 'orbit'); paintSun(); }, null, true),
-      obtn('Arrange', () => { oSel = null; oPanel = null; startEdit('orbit', 'orbit'); paintOrbit(); }));
+    row.append(ibtn('plus', 'Add someone', () => { oPanel = oPanel === 'add' ? null : 'add'; orbitTools(); }, oPanel === 'add', true),
+      ibtn('requests', inbox.length ? `Requests ( ${inbox.length} )` : 'Requests', () => { oPanel = oPanel === 'requests' ? null : 'requests'; orbitTools(); }, oPanel === 'requests'),
+      ibtn('explore', 'Explore', () => { oMode = 'explore'; oPanel = null; oSel = null; exSel = null; drawExplore(); orbitTools(); }),
+      ibtn('arrange', 'Arrange', () => { oSel = null; oPanel = null; startEdit('orbit', 'orbit'); paintOrbit(); }));
+    panel.append(mk('span', { class: 'quiet hintline' }, 'Orbit · your people. Tap someone to see their sun or your mutuals.'));
     if (oPanel === 'requests') {
       if (!inbox.length) panel.append(mk('span', { class: 'quiet' }, 'No requests'));
       inbox.forEach(r => {
@@ -1254,7 +1280,7 @@ function openOrbit(){
   O = O || oLoad() || seed();
   cancelAnimationFrame(raf); oMode = 'orbit'; oWith = null;
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'orbit')));
-  if (pendingEdit) { O.me = 'lindsay'; oMode = 'me'; sunOf = O.me; sunTab = pendingEdit.tab; meSel = null; const f = pendingEdit.focus; startEdit('profile', pendingEdit.from || 'orbit'); pendingEdit = null; document.body.classList.remove('making'); document.body.classList.add('orbiting'); document.body.dataset.view = 'orbit'; paintSun(); if (f) setTimeout(() => { const i = $('#opanel input'); if (i) i.focus(); }, 0); return; }
+  if (pendingEdit) { oMode = 'me'; sunOf = O.me; sunTab = pendingEdit.tab; meSel = null; const f = pendingEdit.focus; startEdit('profile', pendingEdit.from || 'orbit'); pendingEdit = null; document.body.classList.remove('making'); document.body.classList.add('orbiting'); document.body.dataset.view = 'orbit'; paintSun(); if (f) setTimeout(() => { const i = $('#opanel input'); if (i) i.focus(); }, 0); return; }
   document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === 'orbit')));
   paintOrbit();
   const main = $('main');
@@ -1303,7 +1329,7 @@ const RISE_KEY = { 2: 'interests', 3: 'light', 4: 'core' };
 let riseDraft = '', riseFresh = null, riseNote = '';
 const rising = () => document.body.classList.contains('rising');
 function openRise(inviter){
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); closePanels();
   O = O || oLoad() || seed();
   if (!O.rise || (inviter && O.rise.inviter !== inviter && O.rise.step <= 1)) O.rise = { step: 1, uid: null, inviter: inviter && O.people[inviter] ? inviter : null };
   view = 'rise'; pinned = null;
@@ -1464,6 +1490,132 @@ svg.addEventListener('click', e => {
   const list = O.people[O.rise.uid][key], s = w.dataset.r;
   removing(s, () => { list.splice(list.indexOf(s), 1); }, riseShow);
 });
+
+// ---- one look for every action: a small drawn icon beside a plain label ----
+const ICON = {
+  plus: '<path d="M7 2.5v9M2.5 7h9"/>',
+  edit: '<path d="M2.5 11.5l.8-3L9.6 2.2l2.2 2.2-6.3 6.3z"/>',
+  info: '<circle cx="7" cy="7" r="5.5"/><path d="M7 6.3v3.5"/><circle cx="7" cy="4.4" r=".4" fill="currentColor"/>',
+  settings: '<path d="M2 4.5h10M2 9.5h10"/><circle cx="5" cy="4.5" r="1.4" fill="var(--paper)"/><circle cx="9" cy="9.5" r="1.4" fill="var(--paper)"/>',
+  requests: '<rect x="2" y="3.5" width="10" height="7" rx="1"/><path d="M2.3 4l4.7 3.6L11.7 4"/>',
+  explore: '<circle cx="7" cy="7" r="5.5"/><path d="M9 5L7.8 7.8 5 9 6.2 6.2z"/>',
+  arrange: '<path d="M7 1.8v10.4M1.8 7h10.4M5.6 3.2L7 1.8l1.4 1.4M5.6 10.8L7 12.2l1.4-1.4M3.2 5.6L1.8 7l1.4 1.4M10.8 5.6L12.2 7l-1.4 1.4"/>',
+  view: '<circle cx="7" cy="7" r="2.4"/><path d="M7 1.5v1.6M7 10.9v1.6M1.5 7h1.6M10.9 7h1.6M3.1 3.1l1.1 1.1M9.8 9.8l1.1 1.1M3.1 10.9l1.1-1.1M9.8 4.2l1.1-1.1"/>',
+  mutuals: '<circle cx="5.3" cy="7" r="3.4"/><circle cx="8.7" cy="7" r="3.4"/>',
+  remove: '<path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/>',
+  lock: '<rect x="3" y="6.4" width="8" height="5.6" rx="1"/><path d="M4.9 6.4V5a2.1 2.1 0 0 1 4.2 0v1.4"/>',
+  planets: '<circle cx="7" cy="7" r="3"/><ellipse cx="7" cy="7" rx="6" ry="2.2" transform="rotate(-20 7 7)"/>',
+  adjectives: '<path d="M7 1.8l1.3 3.9 3.9 1.3-3.9 1.3L7 12.2 5.7 8.3 1.8 7l3.9-1.3z"/>',
+  elements: '<path d="M7 2.2l5 8.8H2z"/>',
+  orbit: '<circle cx="7" cy="7" r="1.6"/><ellipse cx="7" cy="7" rx="5.6" ry="3.4"/>',
+  rise: '<path d="M2 10.5h10M4 10.5a3 3 0 0 1 6 0M7 3v2M3.2 5.2l1.1 1.1M10.8 5.2l-1.1 1.1"/>',
+  back: '<path d="M8.5 3L4.5 7l4 4"/>'
+};
+const icon = n => `<svg class="ic" viewBox="0 0 14 14" aria-hidden="true">${ICON[n] || ''}</svg>`;
+// a button with an icon and a label; the label also becomes its tooltip
+function ibtn(name, label, fn, pressed, primary){
+  const b = obtn('', fn, pressed, primary);
+  b.insertAdjacentHTML('afterbegin', icon(name));
+  b.append(mk('span', {}, label)); b.title = label;
+  return b;
+}
+
+// ---- What each page is for, in one line ----
+const HINT = {
+  interests: 'Planets · what pulls you in. Tap one to see who else is on it.',
+  adjectives: 'Adjectives · words that describe you. Tap one to see who shares it.',
+  identities: 'Elements · what you\'re made of. Tap one to see who shares it.'
+};
+const PAGEKEY = { interests: 'interests', adjectives: 'light', identities: 'core' };
+function setHint(text, strong){
+  const h = $('#vhint'); h.replaceChildren();
+  if (strong) h.append(mk('span', { class: 'who' }, strong), ' · ');
+  h.append(text);
+}
+// tapping a word on a main page says who in your Orbit shares it
+function hintFor(label){
+  if (!label) { setHint(HINT[view] || ''); return; }
+  O = O || oLoad() || seed();
+  const sh = sharers(O.me, PAGEKEY[view], label);
+  if (sh.friends.length) setHint('Also here: ' + sh.friends.map(nm).join(', '), label);
+  else if (sh.near.length) setHint('One connection away: ' + sh.near.map(nm).join(', '), label);
+  else setHint('No one in your Orbit shares this yet', label);
+}
+
+// ---- someone else's own pages, when the prototype is viewing as them ----
+function personGraph(id, name){
+  const key = PAGEKEY[name], list = (O.people[id][key] || []), links = O.people[id].links || {};
+  const nodes = [{ id: 'me', label: nm(id), kind: 'center', x: CX, y: CY }], edges = [];
+  list.forEach((s, i) => { const p = meSlot(i); nodes.push({ id: 'w' + i, label: s, kind: 'leaf', x: Math.round(p[0]), y: Math.round(p[1]), href: links[key + '|' + s.toLowerCase()] }); edges.push(['me', 'w' + i, 'leaf']); });
+  return { nodes, edges };
+}
+
+// ---- How Helios works: shown once on a first visit, and any time from the ⓘ ----
+const GUIDE = [
+  ['planets', 'Planets', 'What pulls you in: your interests, around your name.'],
+  ['adjectives', 'Adjectives', 'Words that describe you.'],
+  ['elements', 'Elements', 'What you\'re made of: sister, photographer, athlete.'],
+  ['orbit', 'Orbit', 'Your people. Tap someone to see their sun, or your mutuals.'],
+  ['plus', 'Add', 'The + on any page, or the dashed + on your map.'],
+  ['edit', 'Edit', 'Changes wait for Save. Discard puts everything back.'],
+  ['lock', 'Who sees what', 'Each page is Public or Private, in Settings.']
+];
+function openHelp(){
+  const card = $('#helpcard'); card.replaceChildren();
+  card.append(mk('p', { class: 'leaveh' }, 'How Helios works'));
+  const list = mk('div', { class: 'guide' });
+  GUIDE.forEach(([ic, t, d]) => { const row = mk('div', { class: 'grow' }); row.insertAdjacentHTML('afterbegin', icon(ic)); row.append(mk('span', { class: 'gt' }, t), mk('span', { class: 'gd' }, d)); list.append(row); });
+  card.append(list);
+  const r = mk('div', { class: 'micro leaverow' }); r.append(obtn('Got it', closePanels, null, true)); card.append(r);
+  $('#help').hidden = false; r.firstChild.focus();
+  try { localStorage.setItem('helios-seen-guide', '1'); } catch (e) {}
+}
+// ---- Settings: who you are and who can see what, all in one place ----
+function openSettings(){
+  O = O || oLoad() || seed();
+  const me = O.me, card = $('#setcard'); card.replaceChildren();
+  card.append(mk('p', { class: 'leaveh' }, 'Settings'));
+  const name = mk('input', { class: 'field wide', maxlength: 40, placeholder: 'Your name', autocomplete: 'name' }); name.value = nm(me);
+  const line1 = mk('input', { class: 'field wide', maxlength: 80, placeholder: 'One line about you', autocomplete: 'off' }); line1.value = O.people[me].about || '';
+  const saved = mk('span', { class: 'quiet' });
+  const save = () => { const n = name.value.trim().slice(0, 40); if (n) O.people[me].name = n; O.people[me].about = line1.value.trim().slice(0, 80); persist(); $('#oas').replaceChildren(); saved.textContent = 'Saved'; repaintCurrent(); };
+  [name, line1].forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') save(); }));
+  const sec = (t) => mk('p', { class: 'micro sect' }, t);
+  const you = mk('div', { class: 'setgrid' }); you.append(name, line1);
+  const s1 = mk('div', { class: 'micro leaverow' }); s1.append(obtn('Save', save, null, true), saved);
+  card.append(sec('You'), you, s1, sec('Who can see each page'));
+  const vis = mk('div', { class: 'micro visgrid' });
+  PAGES.forEach(k => {
+    const set = v => { const p = O.people[me]; (p.vis || (p.vis = {}))[k] = v; persist(); openSettings(); repaintCurrent(); };
+    const row = mk('div', { class: 'oline' });
+    row.insertAdjacentHTML('afterbegin', icon({ interests: 'planets', light: 'adjectives', core: 'elements', orbit: 'orbit' }[k]));
+    row.append(mk('span', { class: 'who vislabel' }, TABS[k]), obtn('Public', () => set('public'), visOf(me, k) === 'public'), mk('span', {}, '·'), obtn('Private', () => set('private'), visOf(me, k) === 'private'));
+    vis.append(row);
+  });
+  card.append(vis, mk('p', { class: 'micro quiet' }, 'Private means only people in your Orbit. Any public page puts you in Explore.'));
+  // prototype controls live here, out of the way
+  card.append(sec('Prototype'));
+  const demo = mk('div', { class: 'micro leaverow wrap' });
+  const sel = mk('select', { 'aria-label': 'Viewing as', class: 'sel' });
+  Object.keys(O.people).sort(byName).forEach(id => sel.append(mk('option', { value: id }, nm(id)))); sel.value = me;
+  sel.addEventListener('change', () => { cancelAnimationFrame(raf); O.me = sel.value; oSel = null; oPanel = null; oMode = 'orbit'; oWith = null; persist(); openSettings(); repaintCurrent(); });
+  demo.append(mk('span', { class: 'quiet' }, 'Viewing as'), sel,
+    ibtn('rise', 'Try Rise as someone new', () => { closePanels(); O.me = 'lindsay'; O.rise = null; persist(); location.hash = 'rise'; }),
+    obtn('Reset sample data', () => { cancelAnimationFrame(raf); O = seed(); persist(); chips = {}; intro = {}; openSettings(); repaintCurrent(); }));
+  card.append(demo);
+  const r = mk('div', { class: 'micro leaverow' }); r.append(obtn('Close', closePanels)); card.append(r);
+  $('#settings').hidden = false;
+}
+function closePanels(){ $('#help').hidden = true; $('#settings').hidden = true; }
+function repaintCurrent(){ if (orbiting()) { oMode = oMode === 'me' ? 'orbit' : oMode; paintOrbit(); } else if (!rising() && !document.body.classList.contains('making')) render(view); }
+$('#helpbtn').addEventListener('click', e => { e.stopPropagation(); if (edit) return; openHelp(); });
+$('#setbtn').addEventListener('click', e => { e.stopPropagation(); if (edit) { requestLeave(null); return; } openSettings(); });
+[$('#help'), $('#settings')].forEach(p => p.addEventListener('click', e => { if (e.target === p) closePanels(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('#help').hidden || !$('#settings').hidden)) closePanels(); });
+
+document.querySelectorAll('.views button').forEach(b => { const n = { interests: 'planets', adjectives: 'adjectives', identities: 'elements', orbit: 'orbit' }[b.dataset.v]; if (n) b.insertAdjacentHTML('afterbegin', icon(n)); });
+// a first visit opens the guide once
+setTimeout(() => { let seen = null; try { seen = localStorage.getItem('helios-seen-guide'); } catch (e) {} if (!seen && !rising()) openHelp(); }, 400);
 
 
 // ---- routing: #adjectives, #identities, #orbit, #make ----
