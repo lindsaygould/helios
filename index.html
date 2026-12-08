@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sol</title>
+<title>Helios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,300&display=swap">
@@ -189,7 +189,7 @@ a .node.link:hover text{fill:var(--pen)}
 </style>
 </head>
 <body>
-<header class="top"><span class="wm">Sol</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Make your own" title="Make your own">+</button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
+<header class="top"><span class="wm">Helios</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Make your own" title="Make your own">+</button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
 <main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lindsay Gould, as a web"></svg></main>
 
 <div class="picker" hidden>
@@ -629,7 +629,7 @@ function paintOrbit(){
     const g = el('g', { class: 'node hub guest' + (oSel && oSel.p === f ? ' sel' : '') + (fresh === f ? ' fresh' : ''), 'data-p': f, tabindex: 0, role: 'button', 'aria-label': gname(f) }, gN);
     el('circle', { cx: p[0], cy: p[1], r: 4 }, g);
     el('circle', { cx: p[0], cy: p[1], r: 16, class: 'grab' }, g);
-    labelAt(g, p, gname(f), ' · not on Sol');
+    labelAt(g, p, gname(f), ' · not on Helios');
   });
   // the next open spot, drawn as an invitation to add someone
   if (!edit) { const k = fr.length + gs.length + O.requests.filter(r => r.from === me).length; let q = ringSlot(k), j = k;
@@ -1077,7 +1077,7 @@ function orbitTools(){
     }
   } else if (oSel && oSel.p && isGuest(oSel.p)) {
     const id = oSel.p, note = mk('span', { class: 'quiet' });
-    row.append(mk('span', { class: 'who' }, gname(id)), mk('span', { class: 'quiet' }, 'Not on Sol yet'), obtn('Invite', () => {
+    row.append(mk('span', { class: 'who' }, gname(id)), mk('span', { class: 'quiet' }, 'Not on Helios yet'), obtn('Invite', () => {
       const link = location.href.split('#')[0] + '#make';
       Promise.resolve().then(() => navigator.clipboard.writeText(link)).then(() => { note.textContent = 'Invite link copied'; }, () => { note.textContent = link; });
     }, null, true), dot(), obtn('Remove', () => { const n = gname(id); removing(n, () => { O.guests[me] = guestsOf(me).filter(g => g.id !== id); delete webOf(me).pos[id]; oSel = null; }, paintOrbit); }), note);
@@ -1135,7 +1135,7 @@ function orbitTools(){
         const v = inp.value.trim().toLowerCase(), id = open.find(x => nm(x).toLowerCase() === v);
         if (!id) {
           const typed = inp.value.trim().slice(0, 40); if (!typed) return;
-          note.replaceChildren(mk('span', {}, 'Not on Sol yet · '), obtn('Add to your Orbit anyway', () => {
+          note.replaceChildren(mk('span', {}, 'Not on Helios yet · '), obtn('Add to your Orbit anyway', () => {
             const gid = 'g' + (++O.n); guestsOf(me).push({ id: gid, name: typed }); web.pos[gid] = slotIn([], web); fresh = gid; oPanel = null; oSave(); paintOrbit();
           }, null, true));
           return;

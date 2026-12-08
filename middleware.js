@@ -1,12 +1,12 @@
-// Sol is private: every request needs the password, checked here on Vercel before any page is sent.
-// The password lives in the SOL_PASSWORD environment variable, never in this code.
+// Helios is private: every request needs the password, checked here on Vercel before any page is sent.
+// The password lives in the HELIOS_PASSWORD environment variable, never in this code.
 export const config = { matcher: '/(.*)' };
 
 export default function middleware(request) {
-  const expected = process.env.SOL_PASSWORD;
+  const expected = process.env.HELIOS_PASSWORD;
   // no password set yet: stay locked rather than open
   if (!expected) {
-    return new Response('Sol is locked while its password is being set.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    return new Response('Helios is locked while its password is being set.', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
   const header = request.headers.get('authorization') || '';
   if (header.startsWith('Basic ')) {
@@ -20,8 +20,8 @@ export default function middleware(request) {
       }
     } catch (e) { /* malformed header: fall through to the prompt */ }
   }
-  return new Response('Sol is private. Enter the password to come in.', {
+  return new Response('Helios is private. Enter the password to come in.', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="Sol", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8' }
+    headers: { 'WWW-Authenticate': 'Basic realm="Helios", charset="UTF-8"', 'content-type': 'text/plain; charset=utf-8' }
   });
 }
