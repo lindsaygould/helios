@@ -174,6 +174,12 @@ body:not(.making):not(.orbiting) main{padding-bottom:104px}
 .leaverow.wrap{flex-wrap:wrap;justify-content:flex-start;align-items:baseline}
 .sel{all:unset;cursor:pointer;color:var(--ink);border-bottom:1px solid var(--rule);padding:0 2px}
 .btn .ic{margin-right:5px}
+.center{text-align:center}
+.welopts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 12px}
+.welopt{all:unset;cursor:pointer;display:grid;gap:8px;padding:18px;border:1px solid var(--rule);border-radius:12px;font-family:var(--mono);font-size:12px;transition:border-color .2s}
+.welopt:hover,.welopt:focus-visible{border-color:var(--pen)}.welopt .ic{width:18px;height:18px;color:var(--pen)}
+.welopt .gt{color:var(--ink);text-transform:uppercase;letter-spacing:.12em;font-size:11px}.welopt .gd{color:var(--muted);line-height:1.5}
+@media (max-width:600px){.welopts{grid-template-columns:1fr}}
 /* Rise */
 .rtools{position:fixed;left:50%;transform:translateX(-50%);bottom:46px;z-index:3;display:none;flex-direction:column;align-items:center;gap:12px;width:min(94vw,900px)}
 body.rising .rtools{display:flex}
@@ -251,6 +257,7 @@ a .node.link:hover text{fill:var(--pen)}
 <div class="vtools micro"><p class="quiet hintline" id="vhint"></p><div class="oline"><button class="btn primary" id="vadd" type="button" title="Add"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg><span>Add</span></button><button class="btn" id="vedit" type="button" title="Edit"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 11.5l.8-3L9.6 2.2l2.2 2.2-6.3 6.3z"/></svg><span>Edit</span></button></div></div>
 <div class="leave" id="help" hidden role="dialog" aria-modal="true" aria-label="How Helios works"><div class="leavecard wide" id="helpcard"></div></div>
 <div class="leave" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="leavecard wide" id="setcard"></div></div>
+<div class="leave" id="welcome" hidden role="dialog" aria-modal="true" aria-label="Welcome to Helios"><div class="leavecard wide" id="welcard"></div></div>
 
 <div class="editbar micro" id="editbar"><span id="ebl"></span> <span id="ebd" class="quiet"></span><button class="btn" id="ebx" type="button">Discard</button><button class="btn primary" id="ebs" type="button">Save</button></div>
 <div class="leave" id="leave" hidden role="dialog" aria-modal="true" aria-labelledby="lvt"><div class="leavecard"><p class="leaveh" id="lvt">Save your changes?</p><p class="micro quiet">You have edits that haven't been saved.</p><div class="micro leaverow"><button class="btn primary" id="lvs" type="button">Save</button><button class="btn" id="lvd" type="button">Discard</button><button class="btn" id="lvk" type="button">Keep editing</button></div></div></div>
@@ -525,9 +532,12 @@ document.addEventListener('keydown', e => {
 });
 
 // ---- Orbit: people around you, in circles you draw. Prototype: sample people, everything kept in this browser ----
-const OKEY = 'lg-orbit-demo';
+// two separate saves: Lindsay's draft, and a fresh start that begins with Rise
+const MODE_KEY = 'helios-mode', DRAFT_KEY = 'lg-orbit-demo', FRESH_KEY = 'helios-fresh';
+const getMode = () => { try { return localStorage.getItem(MODE_KEY); } catch (e) { return null; } };
+let OKEY = getMode() === 'fresh' ? FRESH_KEY : DRAFT_KEY;
 const myInterests = VIEWS.interests.nodes.filter(n => n.id !== 'me').map(n => n.label);
-const seed = () => ({
+const baseSeed = () => ({
   me: 'lindsay',
   people: {
     lindsay: { name: 'Lindsay Gould', interests: myInterests, light: VIEWS.adjectives.nodes.filter(n => n.id !== 'me').map(n => n.label), core: VIEWS.identities.nodes.filter(n => n.id !== 'me').map(n => n.label), links: {}, about: '' },
@@ -555,6 +565,16 @@ const seed = () => ({
   n: 3, v: 2, guests: {}
 });
 let O = null, oSel = null, oPanel = null, oDrag = null, oMode = 'orbit', oWith = null, chips = {}, fresh = null, intro = {}, cat = 'Music';
+// a fresh start: the same sample people to find, but no you yet
+const freshSeed = () => {
+  const d = baseSeed();
+  delete d.people.lindsay; delete d.webs.lindsay;
+  d.links = d.links.filter(l => !l.includes('lindsay'));
+  d.requests = d.requests.filter(r => r.from !== 'lindsay' && r.to !== 'lindsay');
+  d.me = null; d.fresh = true;
+  return d;
+};
+const seed = () => OKEY === FRESH_KEY ? freshSeed() : baseSeed();
 const oLoad = () => { try { const d = JSON.parse(localStorage.getItem(OKEY)); return d && d.v === 2 ? d : null; } catch (e) { return null; } };
 const persist = () => { try { localStorage.setItem(OKEY, JSON.stringify(O)); } catch (e) {} };
 // inside an edit session nothing is kept until Save; outside one, changes keep at once
@@ -1480,7 +1500,7 @@ function riseReset(){
     O.links = O.links.filter(l => !l.includes(uid)); O.requests = O.requests.filter(r => r.from !== uid && r.to !== uid);
     Object.values(O.webs).forEach(w => delete w.pos[uid]);
   }
-  O.me = 'lindsay'; O.rise = { step: 1, uid: null, inviter: O.rise.inviter }; riseDraft = ''; oSave(); $('#oas').replaceChildren(); riseShow();
+  O.me = O.fresh ? null : 'lindsay'; O.rise = { step: 1, uid: null, inviter: O.rise.inviter }; riseDraft = ''; oSave(); $('#oas').replaceChildren(); riseShow();
 }
 svg.addEventListener('click', e => {
   if (!rising() || !O.rise) return;
@@ -1575,6 +1595,16 @@ function openSettings(){
   O = O || oLoad() || seed();
   const me = O.me, card = $('#setcard'); card.replaceChildren();
   card.append(mk('p', { class: 'leaveh' }, 'Settings'));
+  const sec0 = (t) => mk('p', { class: 'micro sect' }, t);
+  if (!me || !O.people[me]) {
+    // mid-Rise there's no you yet: only the version switch applies
+    card.append(sec0('Version'));
+    const v0 = mk('div', { class: 'micro leaverow wrap' });
+    v0.append(ibtn('planets', 'My draft', () => chooseMode('draft'), getMode() !== 'fresh'), ibtn('rise', 'Fresh start', () => { closePanels(); }, getMode() === 'fresh'));
+    const r0 = mk('div', { class: 'micro leaverow' }); r0.append(obtn('Close', closePanels));
+    card.append(v0, mk('p', { class: 'micro quiet' }, 'Finish Rise to set your name and who can see what.'), r0);
+    $('#settings').hidden = false; return;
+  }
   const name = mk('input', { class: 'field wide', maxlength: 40, placeholder: 'Your name', autocomplete: 'name' }); name.value = nm(me);
   const line1 = mk('input', { class: 'field wide', maxlength: 80, placeholder: 'One line about you', autocomplete: 'off' }); line1.value = O.people[me].about || '';
   const saved = mk('span', { class: 'quiet' });
@@ -1593,6 +1623,12 @@ function openSettings(){
     vis.append(row);
   });
   card.append(vis, mk('p', { class: 'micro quiet' }, 'Private means only people in your Orbit. Any public page puts you in Explore.'));
+  // which version you're in: your draft, or a fresh start through Rise
+  card.append(sec('Version'));
+  const ver = mk('div', { class: 'micro leaverow wrap' }), cur = getMode() || 'draft';
+  ver.append(ibtn('planets', 'My draft', () => chooseMode('draft'), cur === 'draft'), ibtn('rise', 'Fresh start', () => chooseMode('fresh'), cur === 'fresh'),
+    obtn('Start the fresh one over', () => { try { localStorage.removeItem(FRESH_KEY); } catch (e) {} chooseMode('fresh', true); }));
+  card.append(ver, mk('p', { class: 'micro quiet' }, 'Each keeps its own progress. Switch back any time.'));
   // prototype controls live here, out of the way
   card.append(sec('Prototype'));
   const demo = mk('div', { class: 'micro leaverow wrap' });
@@ -1600,7 +1636,7 @@ function openSettings(){
   Object.keys(O.people).sort(byName).forEach(id => sel.append(mk('option', { value: id }, nm(id)))); sel.value = me;
   sel.addEventListener('change', () => { cancelAnimationFrame(raf); O.me = sel.value; oSel = null; oPanel = null; oMode = 'orbit'; oWith = null; persist(); openSettings(); repaintCurrent(); });
   demo.append(mk('span', { class: 'quiet' }, 'Viewing as'), sel,
-    ibtn('rise', 'Try Rise as someone new', () => { closePanels(); O.me = 'lindsay'; O.rise = null; persist(); location.hash = 'rise'; }),
+    ibtn('rise', 'Try Rise as someone new', () => { closePanels(); if (!O.fresh) O.me = 'lindsay'; O.rise = null; persist(); location.hash = 'rise'; }),
     obtn('Reset sample data', () => { cancelAnimationFrame(raf); O = seed(); persist(); chips = {}; intro = {}; openSettings(); repaintCurrent(); }));
   card.append(demo);
   const r = mk('div', { class: 'micro leaverow' }); r.append(obtn('Close', closePanels)); card.append(r);
@@ -1614,13 +1650,39 @@ $('#setbtn').addEventListener('click', e => { e.stopPropagation(); if (edit) { r
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('#help').hidden || !$('#settings').hidden)) closePanels(); });
 
 document.querySelectorAll('.views button').forEach(b => { const n = { interests: 'planets', adjectives: 'adjectives', identities: 'elements', orbit: 'orbit' }[b.dataset.v]; if (n) b.insertAdjacentHTML('afterbegin', icon(n)); });
-// a first visit opens the guide once
-setTimeout(() => { let seen = null; try { seen = localStorage.getItem('helios-seen-guide'); } catch (e) {} if (!seen && !rising()) openHelp(); }, 400);
+// ---- Welcome: the first thing a new visitor sees, and the switch between versions ----
+function openWelcome(){
+  const card = $('#welcard'); card.replaceChildren();
+  card.append(mk('p', { class: 'leaveh' }, 'Welcome to Helios'), mk('p', { class: 'micro quiet center' }, 'Everyone is their own sun. How would you like to begin?'));
+  const opts = mk('div', { class: 'welopts' });
+  const opt = (ic, title, line, fn) => { const b = mk('button', { class: 'welopt', type: 'button' }); b.insertAdjacentHTML('afterbegin', icon(ic)); b.append(mk('span', { class: 'gt' }, title), mk('span', { class: 'gd' }, line)); b.addEventListener('click', e => { e.stopPropagation(); fn(); }); return b; };
+  opts.append(opt('planets', 'Start from my draft', 'Your planets, words and Orbit, as built so far.', () => chooseMode('draft')),
+    opt('rise', 'Start fresh', 'Rise as a new person: your name, your planets, your first people.', () => chooseMode('fresh')));
+  card.append(opts, mk('p', { class: 'micro quiet center' }, 'You can switch between them any time in Settings.'));
+  $('#welcome').hidden = false;
+}
+function chooseMode(m, restart){
+  cancelAnimationFrame(raf);
+  if (edit) { edit = null; editBar(); }
+  try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+  OKEY = m === 'fresh' ? FRESH_KEY : DRAFT_KEY;
+  O = oLoad() || seed(); persist();
+  oMode = 'orbit'; oSel = null; oPanel = null; oWith = null; chips = {}; intro = {};
+  $('#welcome').hidden = true; closePanels(); $('#oas').replaceChildren();
+  if (m === 'fresh' && (!O.me || O.rise || restart)) { history.replaceState(null, '', location.pathname + location.search + '#rise'); curHash = 'rise'; openRise(); return; }
+  history.replaceState(null, '', location.pathname + location.search); curHash = ''; render('interests');
+  let seen = null; try { seen = localStorage.getItem('helios-seen-guide'); } catch (e) {}
+  if (!seen) openHelp();
+}
+// a first visit asks which way to begin; someone arriving by invite goes straight to Rise
+setTimeout(() => { if (!getMode() && !rising()) openWelcome(); }, 300);
 
 
 // ---- routing: #adjectives, #identities, #orbit, #make ----
 let curHash = location.hash.slice(1);
-const go = () => { const h = location.hash.slice(1); curHash = h; if (h === 'make') openMaker(); else if (h === 'rise') openRise(); else if (h.startsWith('invite-')) openRise(h.slice(7)); else if (h === 'orbit') openOrbit(); else render(VIEWS[h] ? h : 'interests'); };
+const go = () => { const h = location.hash.slice(1); curHash = h;
+  // a fresh start with no sun yet always lands in Rise
+  if (h !== 'rise' && !h.startsWith('invite-') && h !== 'make') { const D = (typeof O !== 'undefined' && O) || oLoad(); if (D && D.fresh && (!D.me || D.rise)) { O = O || D; openRise(); return; } } if (h === 'make') openMaker(); else if (h === 'rise') openRise(); else if (h.startsWith('invite-')) openRise(h.slice(7)); else if (h === 'orbit') openOrbit(); else render(VIEWS[h] ? h : 'interests'); };
 document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation();
   if (edit) { requestLeave(b.dataset.v); return; }
@@ -1631,7 +1693,7 @@ const TABOF = { interests: 'interests', adjectives: 'light', identities: 'core' 
 $('#vadd').addEventListener('click', e => { e.stopPropagation(); pendingEdit = { tab: TABOF[view] || 'interests', focus: true, from: view }; if (location.hash === '#orbit') openOrbit(); else location.hash = 'orbit'; });
 $('#vedit').addEventListener('click', e => { e.stopPropagation(); pendingEdit = { tab: TABOF[view] || 'interests', focus: false, from: view }; if (location.hash === '#orbit') openOrbit(); else location.hash = 'orbit'; });
 $('#plus').addEventListener('click', e => { e.stopPropagation(); if (edit) { requestLeave('rise'); return; } location.hash = 'rise'; });
-$('#close').addEventListener('click', e => { e.stopPropagation(); if (rising()) { cancelAnimationFrame(raf); O.me = 'lindsay'; oSave(); history.replaceState(null, '', location.pathname + location.search); go(); return; } if (view === 'interests') { history.replaceState(null, '', location.pathname + location.search); go(); } else location.hash = view; });
+$('#close').addEventListener('click', e => { e.stopPropagation(); if (rising()) { cancelAnimationFrame(raf); if (O.fresh) { if (!O.me) { openWelcome(); return; } } else O.me = 'lindsay'; O.rise = null; oSave(); history.replaceState(null, '', location.pathname + location.search); go(); return; } if (view === 'interests') { history.replaceState(null, '', location.pathname + location.search); go(); } else location.hash = view; });
 window.addEventListener('hashchange', () => {
   // mid-edit, leaving asks first; the address goes back until it's settled
   if (edit) { const t = location.hash.slice(1); history.replaceState(null, '', curHash ? '#' + curHash : location.pathname + location.search); requestLeave(t); return; }
