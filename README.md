@@ -7,4 +7,4 @@ Sign-in happens in `middleware.js`, on Vercel, before any page is sent:
 - The owner's account (`HELIOS_OWNER_EMAIL`, Lindsay's Gmail by default) gets the draft, the draft/fresh switch and the prototype controls.
 - Every other account is a guest. They get a fresh Helios of their own and are never sent `owner/views.js`.
 
-Set these in Vercel: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. `HELIOS_GUESTS` is optional: a comma-separated list, and if it's set, only those guests get in.
+There's no shared secret: Google signs each sign-in, and the middleware checks that signature against Google's published keys. Set `GOOGLE_CLIENT_ID` in Vercel. `HELIOS_GUESTS` is optional: a comma-separated list, and if it's set, only those guests get in.

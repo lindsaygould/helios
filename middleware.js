@@ -4,47 +4,63 @@
 // gets the owner version: her draft, the draft/fresh switch and the prototype controls. Every other account is a
 // guest: a fresh Helios of their own, with none of the owner's words ever sent to their browser.
 //
-// Settings live in Vercel environment variables, never in this code:
-//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET  from the Google Cloud OAuth client
-//   HELIOS_OWNER_EMAIL                      optional, the owner's Google address
-//   HELIOS_GUESTS                           optional, comma-separated addresses; if set, only these guests get in
-//   HELIOS_PASSWORD                         old shared password, used only until the Google settings are added
+// There is no shared secret anywhere. Google signs each sign-in (an ID token), and this file checks that signature
+// against Google's published keys on every request. Tokens last an hour; after that the page quietly asks Google
+// again, which doesn't show anything while the person is still signed in to Google.
+//
+// Vercel environment variables:
+//   GOOGLE_CLIENT_ID     the Google OAuth client's ID (public, not a secret)
+//   HELIOS_OWNER_EMAIL   optional, the owner's Google address
+//   HELIOS_GUESTS        optional, comma-separated addresses; if set, only these guests get in
+//   HELIOS_PASSWORD      old shared password, used only until GOOGLE_CLIENT_ID is set
 export const config = { matcher: '/(.*)' };
 
 const SESSION = 'helios_session', STATE = 'helios_state', DAYS = 30;
-const enc = new TextEncoder();
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const json64 = s => JSON.parse(new TextDecoder().decode(unb64u(s)));
 const cookies = req => Object.fromEntries((req.headers.get('cookie') || '').split(/;\s*/).filter(Boolean).map(c => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }));
 const setCookie = (name, value, maxAge, path = '/') => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
 const ownerEmail = () => (process.env.HELIOS_OWNER_EMAIL || 'lindsayagould@gmail.com').trim().toLowerCase();
 const guestList = () => (process.env.HELIOS_GUESTS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-const noStore = { 'cache-control': 'private, no-store' };
-
-async function key(){
-  const secret = process.env.HELIOS_SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET;
-  return crypto.subtle.importKey('raw', enc.encode('helios-session|' + secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
-}
-async function sign(data){
-  const body = b64u(enc.encode(JSON.stringify(data)));
-  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', await key(), enc.encode(body)));
-  return body + '.' + b64u(sig);
-}
-async function readSession(req){
-  const raw = cookies(req)[SESSION];
-  if (!raw || !raw.includes('.')) return null;
-  const [body, sig] = raw.split('.');
-  try {
-    if (!(await crypto.subtle.verify('HMAC', await key(), unb64u(sig), enc.encode(body)))) return null;
-    const s = JSON.parse(new TextDecoder().decode(unb64u(body)));
-    return s && s.e && s.x > Date.now() ? s : null;
-  } catch (e) { return null; }
-}
 const roleOf = email => email === ownerEmail() ? 'owner' : 'guest';
 const allowed = email => roleOf(email) === 'owner' || !guestList().length || guestList().includes(email);
+const noStore = { 'cache-control': 'private, no-store' };
+const clean = s => String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
 
-// ---- the sign-in page, in the same paper-and-pencil look as Helios ----
-function page(line, button, href, status = 200){
+// ---- Google's signing keys, fetched once and kept for a few hours ----
+let keys = null, keysAt = 0;
+async function googleKeys(force){
+  if (!force && keys && Date.now() - keysAt < 6 * 3600e3) return keys;
+  const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+  const set = await r.json();
+  keys = {};
+  for (const k of set.keys) keys[k.kid] = await crypto.subtle.importKey('jwk', k, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  keysAt = Date.now();
+  return keys;
+}
+// check a Google ID token: signed by Google, meant for this app, a verified address. Returns its claims, or null.
+// An expired token still returns its claims with expired: true, so the page knows to ask Google again quietly.
+async function checkToken(token, clientId){
+  try {
+    const [h, p, s] = token.split('.');
+    const head = json64(h), claims = json64(p);
+    if (head.alg !== 'RS256') return null;
+    let k = (await googleKeys())[head.kid];
+    if (!k) k = (await googleKeys(true))[head.kid];
+    if (!k) return null;
+    const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', k, unb64u(s), new TextEncoder().encode(h + '.' + p));
+    if (!ok) return null;
+    if (!['https://accounts.google.com', 'accounts.google.com'].includes(claims.iss) || claims.aud !== clientId) return null;
+    if (!claims.email || claims.email_verified !== true) return null;
+    claims.email = String(claims.email).toLowerCase();
+    claims.expired = claims.exp * 1000 < Date.now() - 30e3;
+    return claims;
+  } catch (e) { return null; }
+}
+
+// ---- pages, in the same paper-and-pencil look as Helios ----
+function page(line, button, href, status = 200, script = ''){
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Helios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,7 +77,7 @@ a.btn{color:var(--paper);background:var(--ink);text-decoration:none;border-radiu
 a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
 </style></head><body><main>
 <svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#2a2622" stroke-width="1.1" stroke-linecap="round">
-<circle r="15" fill="#2a2622"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="${(Math.cos(a * Math.PI / 180) * 24).toFixed(1)}" y1="${(Math.sin(a * Math.PI / 180) * 24).toFixed(1)}" x2="${(Math.cos(a * Math.PI / 180) * (a % 90 ? 34 : 42)).toFixed(1)}" y2="${(Math.sin(a * Math.PI / 180) * (a % 90 ? 34 : 42)).toFixed(1)}"/>`).join('')}
+<circle r="15" fill="#2a2622"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 34 : 42; return `<line x1="${(c * 24).toFixed(1)}" y1="${(s * 24).toFixed(1)}" x2="${(c * r).toFixed(1)}" y2="${(s * r).toFixed(1)}"/>`; }).join('')}
 </g></svg>
 <h1>Helios</h1>${line ? `<p>${line}</p>` : ''}${button ? `<a class="btn" id="go" href="${href}">${button}</a>` : ''}
 </main>
@@ -69,11 +85,15 @@ a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
 // keep an invite link's #part through the trip to Google and back
 var g=document.getElementById('go'),h=location.hash.slice(1).replace(/[^A-Za-z0-9_-]/g,'');
 if(g&&h&&g.getAttribute('href')==='/auth/google')g.href='/auth/google?h='+h;
+${script}
 </script></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...noStore } });
 }
 const signInPage = () => page('', 'Continue with Google', '/auth/google', 401);
+// an hour on: go back to Google without asking anything, and come back to the same place
+const refreshPage = () => page('', '', '', 401, "location.replace('/auth/google?silent=1'+(h?'&h='+h:''));");
 const redirect = (to, cookieList = []) => { const h = new Headers({ location: to, ...noStore }); cookieList.forEach(c => h.append('set-cookie', c)); return new Response(null, { status: 302, headers: h }); };
+const js = body => new Response(body, { headers: { 'content-type': 'text/javascript; charset=utf-8', ...noStore } });
 
 // ---- the old shared password, only until Google sign-in is set up ----
 function passwordGate(req){
@@ -86,11 +106,7 @@ function passwordGate(req){
       if (given.length === expected.length) {
         let diff = 0;
         for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
-        if (diff === 0) {
-          const p = new URL(req.url).pathname;
-          if (p === '/me.js') return new Response('window.HELIOS_ME={"role":"owner"};', { headers: { 'content-type': 'text/javascript; charset=utf-8', ...noStore } });
-          return;
-        }
+        if (diff === 0) return new URL(req.url).pathname === '/me.js' ? js('window.HELIOS_ME={"role":"owner"};') : undefined;
       }
     } catch (e) { /* fall through to the prompt */ }
   }
@@ -99,54 +115,53 @@ function passwordGate(req){
 
 export default async function middleware(req){
   const url = new URL(req.url), path = url.pathname;
-  const id = process.env.GOOGLE_CLIENT_ID, secret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!id || !secret) return passwordGate(req);
-  const callback = url.origin + '/auth/callback';
+  const id = process.env.GOOGLE_CLIENT_ID;
+  if (!id) return passwordGate(req);
 
-  // 1. off to Google
+  // 1. off to Google, with a one-time state and nonce so the answer can't be replayed or forged by another site
   if (path === '/auth/google') {
-    const state = b64u(crypto.getRandomValues(new Uint8Array(24)));
-    const hash = (url.searchParams.get('h') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60);
+    const state = b64u(crypto.getRandomValues(new Uint8Array(18))), nonce = b64u(crypto.getRandomValues(new Uint8Array(18)));
+    const silent = url.searchParams.get('silent') === '1';
     const to = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-    Object.entries({ client_id: id, redirect_uri: callback, response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account' }).forEach(([k, v]) => to.searchParams.set(k, v));
-    return redirect(to.toString(), [setCookie(STATE, state + '.' + hash, 600, '/auth')]);
+    const params = { client_id: id, redirect_uri: url.origin + '/auth/callback', response_type: 'id_token', scope: 'openid email profile', state, nonce, prompt: silent ? 'none' : 'select_account' };
+    const was = cookies(req)[SESSION]; if (silent && was) { try { params.login_hint = json64(was.split('.')[1]).email; } catch (e) {} }
+    Object.entries(params).forEach(([k, v]) => to.searchParams.set(k, v));
+    return redirect(to.toString(), [setCookie(STATE, [state, nonce, clean(url.searchParams.get('h')), silent ? 1 : 0].join('.'), 600, '/auth')]);
   }
 
-  // 2. back from Google: check the state, swap the code for the account, then set a signed session
+  // 2. Google sends the token back in the #part of the address, which only the browser sees; this page hands it over
   if (path === '/auth/callback') {
-    const [want, hash = ''] = (cookies(req)[STATE] || '').split('.');
-    const clear = setCookie(STATE, '', 0, '/auth');
-    const code = url.searchParams.get('code');
-    if (!want || want !== url.searchParams.get('state') || !code) return page('That sign-in didn’t go through.', 'Try again', '/auth/google', 400);
-    let claims = null;
-    try {
-      const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ code, client_id: id, client_secret: secret, redirect_uri: callback, grant_type: 'authorization_code' }) });
-      const t = await r.json();
-      // the token came straight from Google over TLS with our secret, so its claims can be read without a second signature check
-      claims = JSON.parse(new TextDecoder().decode(unb64u(t.id_token.split('.')[1])));
-    } catch (e) { claims = null; }
-    const okIssuer = claims && ['https://accounts.google.com', 'accounts.google.com'].includes(claims.iss);
-    if (!okIssuer || claims.aud !== id || !claims.email || claims.email_verified !== true || claims.exp * 1000 < Date.now())
-      return page('That sign-in didn’t go through.', 'Try again', '/auth/google', 400);
-    const email = String(claims.email).toLowerCase();
-    if (!allowed(email)) return page('This Google account isn’t on the list for Helios yet.', 'Use another account', '/auth/google', 403);
-    const session = await sign({ e: email, n: String(claims.name || claims.given_name || '').slice(0, 60), x: Date.now() + DAYS * 864e5 });
-    return redirect('/' + (hash ? '#' + hash : ''), [clear, setCookie(SESSION, session, DAYS * 86400)]);
+    return page('', '', '', 200, `
+var q=new URLSearchParams(location.hash.slice(1));history.replaceState(null,'','/auth/callback');
+if(q.get('id_token')){fetch('/auth/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id_token:q.get('id_token'),state:q.get('state')})})
+ .then(function(r){return r.json()}).then(function(d){location.replace(d.to||'/')}).catch(function(){location.replace('/')});}
+else location.replace(q.get('error')?'/auth/google':'/');`);
   }
 
+  // 3. check the token, then keep it as the session
+  if (path === '/auth/session' && req.method === 'POST') {
+    const [want, nonce, hash, silent] = (cookies(req)[STATE] || '').split('.');
+    const out = (to, list) => { const h = new Headers({ 'content-type': 'application/json', ...noStore }); list.forEach(c => h.append('set-cookie', c)); return new Response(JSON.stringify({ to }), { headers: h }); };
+    const clear = setCookie(STATE, '', 0, '/auth');
+    let body = {}; try { body = await req.json(); } catch (e) {}
+    const claims = want && body.state === want && body.id_token ? await checkToken(String(body.id_token), id) : null;
+    if (!claims || claims.expired || claims.nonce !== nonce) return out('/auth/failed', [clear]);
+    if (!allowed(claims.email)) return out('/auth/notlisted', [clear]);
+    return out('/' + (hash ? '#' + hash : ''), [clear, setCookie(SESSION, body.id_token, DAYS * 86400)]);
+  }
+  if (path === '/auth/failed') return page('That sign-in didn’t go through.', 'Try again', '/auth/google', 400);
+  if (path === '/auth/notlisted') return page('This Google account isn’t on the list for Helios yet.', 'Use another account', '/auth/google', 403);
   if (path === '/auth/logout') return redirect('/', [setCookie(SESSION, '', 0)]);
 
-  // 3. everything else needs a session
-  const s = await readSession(req);
-  if (!s || !allowed(s.e)) return signInPage();
-  const role = roleOf(s.e);
+  // 4. everything else needs a signed-in, allowed account
+  const raw = cookies(req)[SESSION];
+  const s = raw ? await checkToken(raw, id) : null;
+  if (!s || !allowed(s.email)) return signInPage();
+  if (s.expired) return (path === '/' || path === '/index' || path === '/index.html') ? refreshPage() : new Response('', { status: 401, headers: noStore });
+  const role = roleOf(s.email);
 
   // who you are, for the page to read
-  if (path === '/me.js') {
-    const me = JSON.stringify({ role, email: s.e, name: s.n }).replace(/</g, '\\u003c');
-    return new Response(`window.HELIOS_ME=${me};`, { headers: { 'content-type': 'text/javascript; charset=utf-8', ...noStore } });
-  }
+  if (path === '/me.js') return js(`window.HELIOS_ME=${JSON.stringify({ role, email: s.email, name: String(s.name || s.given_name || '').slice(0, 60) }).replace(/</g, '\\u003c')};`);
   // the owner's draft is only ever sent to the owner
   if (path.startsWith('/owner/') && role !== 'owner') return new Response('', { status: 404, headers: noStore });
   // otherwise carry on to the page
