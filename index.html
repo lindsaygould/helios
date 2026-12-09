@@ -186,7 +186,7 @@ body.rising .rtools{display:flex}
 body.rising main{position:fixed;inset:0;display:grid;padding:78px var(--edge) 260px;overflow:hidden}
 body.rising #web{width:100%;height:100%;max-width:none;margin:0}
 body.rising .views,body.rising #plus,body.rising .vtools{visibility:hidden}
-body.rising #close{display:block}
+body.rising #close{display:block}body.rising.stayrise #close{display:none}
 .rq{margin:0;font-family:var(--serif);font-weight:300;font-size:26px;letter-spacing:.01em;color:var(--ink);text-transform:none}
 .rdots{display:flex;gap:8px}.rdots span{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted)}
 .rdots span.done{background:var(--muted)}.rdots span.on{background:var(--pen);border-color:var(--pen)}
@@ -227,7 +227,7 @@ a .node.link:hover text{fill:var(--pen)}
 </head>
 <body>
 <header class="top"><span class="wm">Helios</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Rise" title="Rise" hidden>+</button><button class="corner ibtn" id="helpbtn" aria-label="How Helios works" title="How Helios works"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 6.3v3.5"/><circle cx="7" cy="4.4" r=".4" fill="currentColor"/></svg></button><button class="corner ibtn" id="setbtn" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5h10M2 9.5h10"/><circle cx="5" cy="4.5" r="1.4" fill="var(--paper)"/><circle cx="9" cy="9.5" r="1.4" fill="var(--paper)"/></svg></button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
-<main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Lindsay Gould, as a web"></svg></main>
+<main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Helios, as a web"></svg></main>
 
 <div class="picker" hidden>
   <h2>Make your own</h2>
@@ -263,9 +263,13 @@ a .node.link:hover text{fill:var(--pen)}
 <div class="leave" id="leave" hidden role="dialog" aria-modal="true" aria-labelledby="lvt"><div class="leavecard"><p class="leaveh" id="lvt">Save your changes?</p><p class="micro quiet">You have edits that haven't been saved.</p><div class="micro leaverow"><button class="btn primary" id="lvs" type="button">Save</button><button class="btn" id="lvd" type="button">Discard</button><button class="btn" id="lvk" type="button">Keep editing</button></div></div></div>
 <div class="toast micro" id="toast" hidden role="status"></div>
 <div class="rtools micro" id="rtools" role="region" aria-label="Rise"></div><footer class="foot"><span class="micro" id="count"></span><span class="micro c"></span><span class="micro r">© 2026 Lindsay Gould</span></footer>
+<script src="/me.js"></script>
+<script>if (window.HELIOS_ME && window.HELIOS_ME.role === "owner") document.write('<script src="/owner/views.js"><\/script>');</script>
 <script>
 {
-const VIEWS = {"interests": {"nodes": [{"id": "me", "label": "Lindsay Gould", "kind": "center", "x": 760, "y": 470}, {"id": "photo", "label": "Photography", "kind": "hub", "x": 430, "y": 530}, {"id": "art", "label": "Art", "kind": "hub", "x": 460, "y": 350}, {"id": "music", "label": "Music", "kind": "hub", "x": 240, "y": 255}, {"id": "mind", "label": "Mind", "kind": "hub", "x": 640, "y": 245}, {"id": "disc", "label": "Disconnecting", "kind": "hub", "x": 855, "y": 225}, {"id": "well", "label": "Health and wellness", "kind": "hub", "x": 1090, "y": 320}, {"id": "out", "label": "Outdoors", "kind": "hub", "x": 1150, "y": 530}, {"id": "meals", "label": "Good meals", "kind": "hub", "x": 1000, "y": 675}, {"id": "dogs", "label": "Dogs", "kind": "hub", "x": 780, "y": 710}, {"id": "tech", "label": "Tech", "kind": "hub", "x": 545, "y": 680}, {"id": "Film", "label": "Film", "kind": "leaf", "x": 240, "y": 555, "anchor": "end"}, {"id": "Digital", "label": "Digital", "kind": "leaf", "x": 280, "y": 635, "anchor": "end"}, {"id": "Hi-fi audio", "label": "Hi-fi audio", "kind": "leaf", "x": 60, "y": 185, "anchor": "end"}, {"id": "Live music", "label": "Live music", "kind": "leaf", "x": 35, "y": 265, "anchor": "end"}, {"id": "Vinyl", "label": "Vinyl", "kind": "leaf", "x": 70, "y": 345, "anchor": "end"}, {"id": "Neuroscience", "label": "Neuroscience", "kind": "leaf", "x": 420, "y": 170, "anchor": "end"}, {"id": "Mental health", "label": "Mental health", "kind": "leaf", "x": 525, "y": 120, "anchor": "end"}, {"id": "Reading", "label": "Reading", "kind": "leaf", "x": 665, "y": 105, "anchor": "middle-up"}, {"id": "Meditation", "label": "Meditation", "kind": "leaf", "x": 860, "y": 85, "anchor": "middle-up"}, {"id": "Buddhism", "label": "Buddhism", "kind": "leaf", "x": 1020, "y": 40, "anchor": "start"}, {"id": "Hot yoga", "label": "Hot yoga", "kind": "leaf", "x": 1260, "y": 215, "anchor": "start"}, {"id": "Soccer", "label": "Soccer", "kind": "leaf", "x": 1305, "y": 300, "anchor": "start"}, {"id": "Backpacking", "label": "Backpacking", "kind": "leaf", "x": 1360, "y": 435, "anchor": "start"}, {"id": "Mountains", "label": "Mountains", "kind": "leaf", "x": 1380, "y": 505, "anchor": "start"}, {"id": "Beach", "label": "Beach", "kind": "leaf", "x": 1365, "y": 580, "anchor": "start"}, {"id": "Water sports", "label": "Water sports", "kind": "leaf", "x": 1330, "y": 655, "anchor": "start"}, {"id": "Kona", "label": "Kona", "kind": "leaf", "x": 795, "y": 820, "anchor": "middle-down"}, {"id": "travel", "label": "Travel", "kind": "hub", "x": 625, "y": 590}, {"id": "Writing", "label": "Writing", "kind": "leaf", "x": 460, "y": 15, "anchor": "middle-up"}, {"id": "Quotes", "label": "Quotes", "kind": "leaf", "x": 680, "y": 0, "anchor": "middle-up"}, {"id": "Product", "label": "Product", "kind": "leaf", "x": 370, "y": 755, "anchor": "end"}, {"id": "Projects", "label": "Projects", "kind": "leaf", "x": 490, "y": 805, "anchor": "middle-down"}, {"id": "Software design", "label": "Software design", "kind": "leaf", "x": 640, "y": 805, "anchor": "middle-down"}], "edges": [["me", "photo", "spoke"], ["me", "art", "spoke"], ["me", "mind", "spoke"], ["me", "disc", "spoke"], ["me", "well", "spoke"], ["me", "out", "spoke"], ["me", "meals", "spoke"], ["me", "dogs", "spoke"], ["me", "tech", "spoke"], ["me", "travel", "spoke"], ["art", "music", "leaf"], ["photo", "Film", "leaf"], ["photo", "Digital", "leaf"], ["music", "Hi-fi audio", "leaf"], ["music", "Live music", "leaf"], ["music", "Vinyl", "leaf"], ["mind", "Neuroscience", "leaf"], ["mind", "Mental health", "leaf"], ["mind", "Reading", "leaf"], ["disc", "Meditation", "leaf"], ["mind", "Meditation", "leaf"], ["well", "Meditation", "leaf"], ["Meditation", "Buddhism", "leaf"], ["well", "Hot yoga", "leaf"], ["well", "Soccer", "leaf"], ["out", "Backpacking", "leaf"], ["out", "Mountains", "leaf"], ["out", "Beach", "leaf"], ["out", "Water sports", "leaf"], ["dogs", "Kona", "leaf"], ["tech", "Product", "leaf"], ["tech", "Projects", "leaf"], ["tech", "Software design", "leaf"], ["photo", "art", "cross"], ["Reading", "disc", "cross"], ["Mental health", "well", "cross"], ["Soccer", "out", "cross"], ["Backpacking", "Mountains", "cross"], ["Reading", "Writing", "leaf"], ["Reading", "Quotes", "leaf"], ["Writing", "Quotes", "cross"], ["art", "Writing", "cross"], ["travel", "photo", "cross"], ["travel", "meals", "cross"], ["travel", "out", "cross"]]}, "adjectives": {"nodes": [{"id": "me", "label": "Lindsay Gould", "kind": "center", "x": 760, "y": 470}, {"id": "Creative", "label": "Creative", "kind": "leaf", "x": 760, "y": 235}, {"id": "Committed", "label": "Committed", "kind": "leaf", "x": 884, "y": 132}, {"id": "Collaborative", "label": "Collaborative", "kind": "leaf", "x": 915, "y": 266}, {"id": "Thoughtful", "label": "Thoughtful", "kind": "leaf", "x": 1099, "y": 223}, {"id": "Adventurous", "label": "Adventurous", "kind": "leaf", "x": 1028, "y": 352}, {"id": "Imaginative", "label": "Imaginative", "kind": "leaf", "x": 1224, "y": 379}, {"id": "Intuitive", "label": "Intuitive", "kind": "leaf", "x": 1070, "y": 470}, {"id": "Driven", "label": "Driven", "kind": "leaf", "x": 1224, "y": 561}, {"id": "Spirited", "label": "Spirited", "kind": "leaf", "x": 1028, "y": 588}, {"id": "Connective", "label": "Connective", "kind": "leaf", "x": 1099, "y": 717}, {"id": "Inventive", "label": "Inventive", "kind": "leaf", "x": 915, "y": 674}, {"id": "Perceptive", "label": "Perceptive", "kind": "leaf", "x": 884, "y": 808}, {"id": "Ambitious", "label": "Ambitious", "kind": "leaf", "x": 760, "y": 705}, {"id": "Playful", "label": "Playful", "kind": "leaf", "x": 636, "y": 808}, {"id": "Loyal", "label": "Loyal", "kind": "leaf", "x": 605, "y": 674}, {"id": "Crafty", "label": "Crafty", "kind": "leaf", "x": 421, "y": 717}, {"id": "Intentional", "label": "Intentional", "kind": "leaf", "x": 492, "y": 588}, {"id": "Open", "label": "Open", "kind": "leaf", "x": 296, "y": 561}, {"id": "Sincere", "label": "Sincere", "kind": "leaf", "x": 450, "y": 470}, {"id": "Visual", "label": "Visual", "kind": "leaf", "x": 296, "y": 379}, {"id": "Disciplined", "label": "Disciplined", "kind": "leaf", "x": 492, "y": 352}, {"id": "Optimistic", "label": "Optimistic", "kind": "leaf", "x": 421, "y": 223}, {"id": "Grateful", "label": "Grateful", "kind": "leaf", "x": 605, "y": 266}, {"id": "Organized", "label": "Organized", "kind": "leaf", "x": 636, "y": 132}], "edges": [["me", "Creative", "leaf"], ["me", "Committed", "leaf"], ["me", "Collaborative", "leaf"], ["me", "Thoughtful", "leaf"], ["me", "Adventurous", "leaf"], ["me", "Imaginative", "leaf"], ["me", "Intuitive", "leaf"], ["me", "Driven", "leaf"], ["me", "Spirited", "leaf"], ["me", "Connective", "leaf"], ["me", "Inventive", "leaf"], ["me", "Perceptive", "leaf"], ["me", "Ambitious", "leaf"], ["me", "Playful", "leaf"], ["me", "Loyal", "leaf"], ["me", "Crafty", "leaf"], ["me", "Intentional", "leaf"], ["me", "Open", "leaf"], ["me", "Sincere", "leaf"], ["me", "Visual", "leaf"], ["me", "Disciplined", "leaf"], ["me", "Optimistic", "leaf"], ["me", "Grateful", "leaf"], ["me", "Organized", "leaf"]]}, "identities": {"nodes": [{"id": "me", "label": "Lindsay Gould", "kind": "center", "x": 760, "y": 470}, {"id": "Creator", "label": "Creator", "kind": "hub", "x": 460, "y": 300}, {"id": "Athlete", "label": "Athlete", "kind": "hub", "x": 1080, "y": 300}, {"id": "Player", "label": "Player", "kind": "leaf", "x": 1240, "y": 175, "anchor": "start"}, {"id": "Teammate", "label": "Teammate", "kind": "leaf", "x": 1280, "y": 390, "anchor": "start"}, {"id": "Colleague", "label": "Colleague", "kind": "hub", "x": 1060, "y": 650}, {"id": "Friend", "label": "Friend", "kind": "hub", "x": 760, "y": 720}, {"id": "Sister", "label": "Sister", "kind": "hub", "x": 470, "y": 650}, {"id": "Daughter", "label": "Daughter", "kind": "hub", "x": 400, "y": 470}], "edges": [["me", "Creator", "spoke"], ["me", "Athlete", "spoke"], ["me", "Colleague", "spoke"], ["me", "Friend", "spoke"], ["me", "Sister", "spoke"], ["me", "Daughter", "spoke"], ["Athlete", "Player", "leaf"], ["Athlete", "Teammate", "leaf"], ["Teammate", "Colleague", "cross"]]}};
+// who's signed in: the owner gets her draft and the prototype controls; everyone else is a guest with a fresh Helios
+const ME = window.HELIOS_ME || { role: 'guest' }, OWNER = ME.role === 'owner';
+const VIEWS = window.HELIOS_VIEWS || {"interests": {"nodes": [{"id": "me", "label": "me", "kind": "center", "x": 760, "y": 470}], "edges": []}, "adjectives": {"nodes": [{"id": "me", "label": "me", "kind": "center", "x": 760, "y": 470}], "edges": []}, "identities": {"nodes": [{"id": "me", "label": "me", "kind": "center", "x": 760, "y": 470}], "edges": []}};
 const CATS = { interests: 'Planets', adjectives: 'Adjectives', identities: 'Elements' };
 const svg = document.getElementById('web'), NS = 'http://www.w3.org/2000/svg';
 const DEFS = `<defs><filter id="pencil" x="-2%" y="-2%" width="104%" height="104%">
@@ -533,8 +537,9 @@ document.addEventListener('keydown', e => {
 
 // ---- Orbit: people around you, in circles you draw. Prototype: sample people, everything kept in this browser ----
 // two separate saves: Lindsay's draft, and a fresh start that begins with Rise
-const MODE_KEY = 'helios-mode', DRAFT_KEY = 'lg-orbit-demo', FRESH_KEY = 'helios-fresh';
-const getMode = () => { try { return localStorage.getItem(MODE_KEY); } catch (e) { return null; } };
+// a guest only ever has a fresh start, kept under their own account so two people on one browser stay apart
+const MODE_KEY = 'helios-mode', DRAFT_KEY = 'lg-orbit-demo', FRESH_KEY = OWNER ? 'helios-fresh' : 'helios-guest:' + (ME.email || 'guest');
+const getMode = () => { if (!OWNER) return 'fresh'; try { return localStorage.getItem(MODE_KEY); } catch (e) { return null; } };
 let OKEY = getMode() === 'fresh' ? FRESH_KEY : DRAFT_KEY;
 const myInterests = VIEWS.interests.nodes.filter(n => n.id !== 'me').map(n => n.label);
 const baseSeed = () => ({
@@ -1355,11 +1360,11 @@ function openRise(inviter){
   view = 'rise'; pinned = null;
   document.body.classList.remove('making', 'orbiting'); document.body.classList.add('rising'); document.body.dataset.view = 'make';
   svg.classList.remove('focus');
-  riseDraft = O.rise.uid ? nm(O.rise.uid) : '';
+  riseDraft = O.rise.uid ? nm(O.rise.uid) : (!OWNER && ME.name ? ME.name : '');
   riseShow();
 }
 function riseGo(step){ O.rise.step = step; riseFresh = null; riseNote = ''; oSave(); riseShow(); }
-function riseShow(){ riseDraw(); riseTools(); }
+function riseShow(){ document.body.classList.toggle('stayrise', !OWNER && !O.me); riseDraw(); riseTools(); }
 function riseDraw(){
   const R = O.rise, P = R.uid ? O.people[R.uid] : null, key = RISE_KEY[R.step];
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -1598,11 +1603,14 @@ function openSettings(){
   const sec0 = (t) => mk('p', { class: 'micro sect' }, t);
   if (!me || !O.people[me]) {
     // mid-Rise there's no you yet: only the version switch applies
-    card.append(sec0('Version'));
-    const v0 = mk('div', { class: 'micro leaverow wrap' });
-    v0.append(ibtn('planets', 'My draft', () => chooseMode('draft'), getMode() !== 'fresh'), ibtn('rise', 'Fresh start', () => { closePanels(); }, getMode() === 'fresh'));
+    if (OWNER) {
+      card.append(sec0('Version'));
+      const v0 = mk('div', { class: 'micro leaverow wrap' });
+      v0.append(ibtn('planets', 'My draft', () => chooseMode('draft'), getMode() !== 'fresh'), ibtn('rise', 'Fresh start', () => { closePanels(); }, getMode() === 'fresh'));
+      card.append(v0);
+    }
     const r0 = mk('div', { class: 'micro leaverow' }); r0.append(obtn('Close', closePanels));
-    card.append(v0, mk('p', { class: 'micro quiet' }, 'Finish Rise to set your name and who can see what.'), r0);
+    card.append(mk('p', { class: 'micro quiet' }, 'Finish Rise to set your name and who can see what.'), ...account(sec0), r0);
     $('#settings').hidden = false; return;
   }
   const name = mk('input', { class: 'field wide', maxlength: 40, placeholder: 'Your name', autocomplete: 'name' }); name.value = nm(me);
@@ -1623,6 +1631,8 @@ function openSettings(){
     vis.append(row);
   });
   card.append(vis, mk('p', { class: 'micro quiet' }, 'Private means only people in your Orbit. Any public page puts you in Explore.'));
+  // the draft, the version switch and the prototype controls are the owner's alone
+  if (OWNER) {
   // which version you're in: your draft, or a fresh start through Rise
   card.append(sec('Version'));
   const ver = mk('div', { class: 'micro leaverow wrap' }), cur = getMode() || 'draft';
@@ -1639,8 +1649,17 @@ function openSettings(){
     ibtn('rise', 'Try Rise as someone new', () => { closePanels(); if (!O.fresh) O.me = 'lindsay'; O.rise = null; persist(); location.hash = 'rise'; }),
     obtn('Reset sample data', () => { cancelAnimationFrame(raf); O = seed(); persist(); chips = {}; intro = {}; openSettings(); repaintCurrent(); }));
   card.append(demo);
+  }
+  card.append(...account(sec));
   const r = mk('div', { class: 'micro leaverow' }); r.append(obtn('Close', closePanels)); card.append(r);
   $('#settings').hidden = false;
+}
+// signed in with Google: who you are, and a way out
+function account(sec){
+  if (!ME.email) return [];
+  const row = mk('div', { class: 'micro leaverow wrap' });
+  row.append(mk('span', { class: 'quiet' }, 'Signed in as ' + ME.email), obtn('Sign out', () => { location.href = '/auth/logout'; }));
+  return [sec('Account'), row];
 }
 function closePanels(){ $('#help').hidden = true; $('#settings').hidden = true; }
 function repaintCurrent(){ if (orbiting()) { oMode = oMode === 'me' ? 'orbit' : oMode; paintOrbit(); } else if (!rising() && !document.body.classList.contains('making')) render(view); }
@@ -1682,7 +1701,7 @@ setTimeout(() => { if (!getMode() && !rising()) openWelcome(); }, 300);
 let curHash = location.hash.slice(1);
 const go = () => { const h = location.hash.slice(1); curHash = h;
   // a fresh start with no sun yet always lands in Rise
-  if (h !== 'rise' && !h.startsWith('invite-') && h !== 'make') { const D = (typeof O !== 'undefined' && O) || oLoad(); if (D && D.fresh && (!D.me || D.rise)) { O = O || D; openRise(); return; } } if (h === 'make') openMaker(); else if (h === 'rise') openRise(); else if (h.startsWith('invite-')) openRise(h.slice(7)); else if (h === 'orbit') openOrbit(); else render(VIEWS[h] ? h : 'interests'); };
+  if (h !== 'rise' && !h.startsWith('invite-') && h !== 'make') { const D = (typeof O !== 'undefined' && O) || oLoad() || (OWNER ? null : seed()); if (D && D.fresh && (!D.me || D.rise)) { O = O || D; openRise(); return; } } if (h === 'make') openMaker(); else if (h === 'rise') openRise(); else if (h.startsWith('invite-')) openRise(h.slice(7)); else if (h === 'orbit') openOrbit(); else render(VIEWS[h] ? h : 'interests'); };
 document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation();
   if (edit) { requestLeave(b.dataset.v); return; }
@@ -1693,7 +1712,7 @@ const TABOF = { interests: 'interests', adjectives: 'light', identities: 'core' 
 $('#vadd').addEventListener('click', e => { e.stopPropagation(); pendingEdit = { tab: TABOF[view] || 'interests', focus: true, from: view }; if (location.hash === '#orbit') openOrbit(); else location.hash = 'orbit'; });
 $('#vedit').addEventListener('click', e => { e.stopPropagation(); pendingEdit = { tab: TABOF[view] || 'interests', focus: false, from: view }; if (location.hash === '#orbit') openOrbit(); else location.hash = 'orbit'; });
 $('#plus').addEventListener('click', e => { e.stopPropagation(); if (edit) { requestLeave('rise'); return; } location.hash = 'rise'; });
-$('#close').addEventListener('click', e => { e.stopPropagation(); if (rising()) { cancelAnimationFrame(raf); if (O.fresh) { if (!O.me) { openWelcome(); return; } } else O.me = 'lindsay'; O.rise = null; oSave(); history.replaceState(null, '', location.pathname + location.search); go(); return; } if (view === 'interests') { history.replaceState(null, '', location.pathname + location.search); go(); } else location.hash = view; });
+$('#close').addEventListener('click', e => { e.stopPropagation(); if (rising()) { cancelAnimationFrame(raf); if (O.fresh) { if (!O.me) { if (OWNER) openWelcome(); return; } } else O.me = 'lindsay'; O.rise = null; oSave(); history.replaceState(null, '', location.pathname + location.search); go(); return; } if (view === 'interests') { history.replaceState(null, '', location.pathname + location.search); go(); } else location.hash = view; });
 window.addEventListener('hashchange', () => {
   // mid-edit, leaving asks first; the address goes back until it's settled
   if (edit) { const t = location.hash.slice(1); history.replaceState(null, '', curHash ? '#' + curHash : location.pathname + location.search); requestLeave(t); return; }
