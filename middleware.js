@@ -9,12 +9,13 @@
 // again, which doesn't show anything while the person is still signed in to Google.
 //
 // Vercel environment variables:
-//   GOOGLE_CLIENT_ID     the Google OAuth client's ID (public, not a secret)
+//   GOOGLE_CLIENT_ID     optional, overrides the client ID below
 //   HELIOS_OWNER_EMAIL   optional, the owner's Google address
 //   HELIOS_GUESTS        optional, comma-separated addresses; if set, only these guests get in
-//   HELIOS_PASSWORD      old shared password, used only until GOOGLE_CLIENT_ID is set
 export const config = { matcher: '/(.*)' };
 
+// Helios's Google OAuth client (project "Helios", innate-streamer-517219-d1). A client ID is public, not a secret.
+const CLIENT_ID = '660248574177-2hbqdlagavvmo9ud8g783th81ohv3u39.apps.googleusercontent.com';
 const SESSION = 'helios_session', STATE = 'helios_state', DAYS = 30;
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -115,7 +116,7 @@ function passwordGate(req){
 
 export default async function middleware(req){
   const url = new URL(req.url), path = url.pathname;
-  const id = process.env.GOOGLE_CLIENT_ID;
+  const id = process.env.GOOGLE_CLIENT_ID || CLIENT_ID;
   if (!id) return passwordGate(req);
 
   // 1. off to Google, with a one-time state and nonce so the answer can't be replayed or forged by another site
