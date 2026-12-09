@@ -67,7 +67,7 @@ function page(line, button, href, status = 200, script = ''){
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Helios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&family=IBM+Plex+Mono:wght@400&family=Inter:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#fbf8f2;--ink:#2a2622;--muted:#8a8178;--rule:#cfc6ba;--pen:#2b3f9e}
 html,body{height:100%;margin:0}
@@ -78,10 +78,10 @@ h1{margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;letter
 p{margin:0;color:var(--muted);max-width:30ch;line-height:1.6}
 a.btn{color:var(--paper);background:var(--ink);text-decoration:none;border-radius:999px;padding:11px 22px;transition:background .2s}
 a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
-/* Continue with Google, matched to Kairos: Inter 14px medium, white, hairline warm border, 10px corners, 16px G */
-a.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:260px;box-sizing:border-box;padding:8px 14px;background:#fff;border:1px solid rgb(230 226 219);border-radius:10px;color:rgb(28 25 22);text-decoration:none;font:500 14px/20px Inter,system-ui,-apple-system,sans-serif;letter-spacing:0;font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;transition:background .15s}
-a.gbtn:hover{background:rgb(247 245 239)}
-a.gbtn:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+/* Continue with Google, in Helios's own mono: small uppercase IBM Plex Mono, white, warm hairline border, the four-colour G */
+a.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:260px;box-sizing:border-box;padding:10px 14px;background:#fff;border:1px solid rgb(214 209 200);border-radius:10px;color:var(--ink);text-decoration:none;font:400 12px/18px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;-webkit-font-smoothing:antialiased;transition:background .15s,border-color .15s}
+a.gbtn:hover{background:#fdfbf7;border-color:var(--rule)}
+a.gbtn:focus-visible{outline:1px solid var(--pen);outline-offset:3px}
 a.gbtn svg{width:16px;height:16px;flex:none}
 </style></head><body><main>
 <svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#2a2622" stroke-width="1.1" stroke-linecap="round">
