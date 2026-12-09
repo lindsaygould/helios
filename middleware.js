@@ -63,7 +63,7 @@ async function checkToken(token, clientId){
 // Google's "G", as its sign-in branding asks for on a Continue with Google button
 const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 // ---- pages, in the same paper-and-pencil look as Helios ----
-function page(line, button, href, status = 200, script = ''){
+function page(line, button, href, status = 200, script = '', after = ''){
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Helios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -78,6 +78,8 @@ h1{margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;letter
 p{margin:0;color:var(--muted);max-width:30ch;line-height:1.6}
 a.btn{color:var(--paper);background:var(--ink);text-decoration:none;border-radius:999px;padding:11px 22px;transition:background .2s}
 a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
+a.fine{color:var(--muted);text-decoration:none;font-size:11px}a.fine:hover{color:var(--ink)}
+p{max-width:36ch}
 /* Continue with Google, in Helios's own mono: small uppercase IBM Plex Mono, white, warm hairline border, the four-colour G */
 a.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:260px;box-sizing:border-box;padding:10px 14px;background:#fff;border:1px solid rgb(214 209 200);border-radius:10px;color:var(--ink);text-decoration:none;font:400 12px/18px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;-webkit-font-smoothing:antialiased;transition:background .15s,border-color .15s}
 a.gbtn:hover{background:#fdfbf7;border-color:var(--rule)}
@@ -87,7 +89,7 @@ a.gbtn svg{width:16px;height:16px;flex:none}
 <svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#2a2622" stroke-width="1.1" stroke-linecap="round">
 <circle r="15" fill="#2a2622"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 34 : 42; return `<line x1="${(c * 24).toFixed(1)}" y1="${(s * 24).toFixed(1)}" x2="${(c * r).toFixed(1)}" y2="${(s * r).toFixed(1)}"/>`; }).join('')}
 </g></svg>
-<h1>Helios</h1>${line ? `<p>${line}</p>` : ''}${button ? (href === '/auth/google' ? `<a class="gbtn" id="go" href="${href}">${GLOGO}<span>${button}</span></a>` : `<a class="btn" id="go" href="${href}">${button}</a>`) : ''}
+<h1>Helios</h1>${line ? `<p>${line}</p>` : ''}${button ? (href === '/auth/google' ? `<a class="gbtn" id="go" href="${href}">${GLOGO}<span>${button}</span></a>` : `<a class="btn" id="go" href="${href}">${button}</a>`) : ''}${after}
 </main>
 <script>
 // keep an invite link's #part through the trip to Google and back
@@ -97,7 +99,7 @@ ${script}
 </script></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...noStore } });
 }
-const signInPage = () => page('', 'Continue with Google', '/auth/google', 401);
+const signInPage = () => page('', 'Continue with Google', '/auth/google', 401, '', '<a class="fine" href="/privacy">Privacy</a>');
 // an hour on: go back to Google without asking anything, and come back to the same place
 const refreshPage = () => page('', '', '', 401, "location.replace('/auth/google?silent=1'+(h?'&h='+h:''));");
 const redirect = (to, cookieList = []) => { const h = new Headers({ location: to, ...noStore }); cookieList.forEach(c => h.append('set-cookie', c)); return new Response(null, { status: 302, headers: h }); };
@@ -159,6 +161,8 @@ else location.replace(q.get('error')?'/auth/google':'/');`);
   }
   if (path === '/auth/failed') return page('That sign-in didn’t go through.', 'Try again', '/auth/google', 400);
   if (path === '/auth/notlisted') return page('This Google account isn’t on the list for Helios yet.', 'Use another account', '/auth/google', 403);
+  // the privacy note is public, so Google and anyone signing in can read it first
+  if (path === '/privacy') return page('Helios uses Google sign-in only to learn your name and email address, so it knows who you are. It asks for nothing else from your Google account. What you add to Helios is kept in your own browser. Nothing is sold or shared. Questions: lindsayagould@gmail.com', 'Back to Helios', '/', 200);
   if (path === '/auth/logout') return redirect('/', [setCookie(SESSION, '', 0)]);
 
   // 4. everything else needs a signed-in, allowed account
