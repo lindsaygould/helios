@@ -67,7 +67,7 @@ function page(line, button, href, status = 200, script = ''){
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Helios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&family=IBM+Plex+Mono:wght@400&family=Inter:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#fbf8f2;--ink:#2a2622;--muted:#8a8178;--rule:#cfc6ba;--pen:#2b3f9e}
 html,body{height:100%;margin:0}
@@ -78,11 +78,11 @@ h1{margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;letter
 p{margin:0;color:var(--muted);max-width:30ch;line-height:1.6}
 a.btn{color:var(--paper);background:var(--ink);text-decoration:none;border-radius:999px;padding:11px 22px;transition:background .2s}
 a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
-/* Google's own sign-in button, per its branding rules: white, grey outline, the four-colour G */
-a.gbtn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 12px;background:#fff;border:1px solid #747775;border-radius:999px;color:#1f1f1f;text-decoration:none;font:500 14px/20px Roboto,Arial,sans-serif;letter-spacing:.25px;transition:background .2s,box-shadow .2s}
-a.gbtn:hover{background:#f8f9fa;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+/* Continue with Google, matched to Kairos: Inter 14px medium, white, hairline warm border, 10px corners, 16px G */
+a.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:260px;box-sizing:border-box;padding:8px 14px;background:#fff;border:1px solid rgb(230 226 219);border-radius:10px;color:rgb(28 25 22);text-decoration:none;font:500 14px/20px Inter,system-ui,-apple-system,sans-serif;letter-spacing:0;font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;transition:background .15s}
+a.gbtn:hover{background:rgb(247 245 239)}
 a.gbtn:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
-a.gbtn svg{width:20px;height:20px}
+a.gbtn svg{width:16px;height:16px;flex:none}
 </style></head><body><main>
 <svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#2a2622" stroke-width="1.1" stroke-linecap="round">
 <circle r="15" fill="#2a2622"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 34 : 42; return `<line x1="${(c * 24).toFixed(1)}" y1="${(s * 24).toFixed(1)}" x2="${(c * r).toFixed(1)}" y2="${(s * r).toFixed(1)}"/>`; }).join('')}
