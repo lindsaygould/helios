@@ -62,34 +62,58 @@ async function checkToken(token, clientId){
 
 // Google's "G", as its sign-in branding asks for on a Continue with Google button
 const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-// ---- pages, in the same paper-and-pencil look as Helios ----
+// ---- pages: a Kairos-style hero. Dawn sky, a sun rising behind the wordmark, Inter throughout ----
 function page(line, button, href, status = 200, script = '', after = ''){
+  const long = line && line.length > 70;
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Helios</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fbf8f2;--ink:#2a2622;--muted:#8a8178;--rule:#cfc6ba;--pen:#2b3f9e}
-html,body{height:100%;margin:0}
-body{background:radial-gradient(ellipse 110% 42% at 50% 58%,#f4e7cf 0%,var(--paper) 100%) fixed,var(--paper);color:var(--ink);display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em}
-main{display:grid;justify-items:center;gap:22px;text-align:center;padding:24px}
-main>svg{width:120px;height:120px;overflow:visible}
-h1{margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;letter-spacing:.01em;text-transform:uppercase}
-p{margin:0;color:var(--muted);max-width:30ch;line-height:1.6}
-a.btn{color:var(--paper);background:var(--ink);text-decoration:none;border-radius:999px;padding:11px 22px;transition:background .2s}
-a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
-a.fine{color:var(--muted);text-decoration:none;font-size:11px}a.fine:hover{color:var(--ink)}
-p{max-width:36ch}
-/* Continue with Google, in Helios's own mono: small uppercase IBM Plex Mono, white, warm hairline border, the four-colour G */
-a.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:260px;box-sizing:border-box;padding:10px 14px;background:#fff;border:1px solid rgb(214 209 200);border-radius:10px;color:var(--ink);text-decoration:none;font:400 12px/18px 'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;-webkit-font-smoothing:antialiased;transition:background .15s,border-color .15s}
-a.gbtn:hover{background:#fdfbf7;border-color:var(--rule)}
-a.gbtn:focus-visible{outline:1px solid var(--pen);outline-offset:3px}
-a.gbtn svg{width:16px;height:16px;flex:none}
-</style></head><body><main>
-<svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#2a2622" stroke-width="1.1" stroke-linecap="round">
-<circle r="15" fill="#2a2622"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 34 : 42; return `<line x1="${(c * 24).toFixed(1)}" y1="${(s * 24).toFixed(1)}" x2="${(c * r).toFixed(1)}" y2="${(s * r).toFixed(1)}"/>`; }).join('')}
-</g></svg>
-<h1>Helios</h1>${line ? `<p>${line}</p>` : ''}${button ? (href === '/auth/google' ? `<a class="gbtn" id="go" href="${href}">${GLOGO}<span>${button}</span></a>` : `<a class="btn" id="go" href="${href}">${button}</a>`) : ''}${after}
+:root{--ink:#1c1916;--ink6:#585249;--ink4:#a69f94;--line:#e6e2db;--ease:cubic-bezier(.16,1,.3,1);--grad:linear-gradient(103deg,#f59e0b,#fb923c 45%,#fb7185)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;color:var(--ink);background:#fff;display:grid;place-items:center;overflow:hidden}
+/* the dawn scene, layered like Kairos: sky, a low sun glow, faint ridges, a soft white scrim, the horizon */
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.3) 100%),
+    radial-gradient(60% 70% at 50% 102%,rgba(245,158,11,.30) 0%,rgba(251,191,36,.14) 34%,rgba(245,158,11,0) 64%),
+    radial-gradient(120% 60% at 18% 118%,rgba(148,163,184,.16) 0%,transparent 46%),
+    radial-gradient(120% 56% at 84% 122%,rgba(148,163,184,.13) 0%,transparent 44%),
+    linear-gradient(to top,#fff 0%,#fffaf2 26%,#fef0dd 50%,#f4f1ea 70%,#eaf1fa 100%);
+  box-shadow:inset 0 -60px 80px -60px rgba(24,24,27,.08)}
+.horizon{position:fixed;left:0;right:0;bottom:0;height:1px;background:linear-gradient(to right,transparent,rgba(245,158,11,.7),transparent);transform-origin:center;opacity:0;animation:hz 1.4s .3s var(--ease) forwards}
+main{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;max-width:44rem}
+.mark{width:64px;height:64px;overflow:visible}
+.mark .rays{transform-origin:28px 28px;animation:turn 60s linear infinite}
+h1{margin:14px 0 0;font-weight:800;font-size:clamp(48px,9vw,64px);line-height:1;letter-spacing:-.045em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:.08em}
+.say{margin-top:4px;font-size:18px;letter-spacing:.02em;color:var(--ink4)}
+.line{margin:34px 0 0;font-weight:500;font-size:clamp(22px,3.4vw,28px);line-height:1.3;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.body{margin:30px 0 0;font-size:16px;line-height:1.65;color:var(--ink6);max-width:34rem;text-wrap:pretty}
+.cta{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
+a.gbtn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:248px;padding:11px 20px;border-radius:10px;font:500 14px/20px Inter,sans-serif;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .2s,border-color .2s}
+a.gbtn{color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--line);box-shadow:0 1px 2px rgba(61,51,38,.05),0 4px 12px -4px rgba(61,51,38,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+a.gbtn:hover{background:#fff;border-color:#d6d1c8;transform:translateY(-1px);box-shadow:0 10px 28px -8px rgba(61,51,38,.14)}
+a.gbtn svg{width:18px;height:18px;flex:none}
+a.btn{color:#fff;background:var(--ink)}a.btn:hover{background:#2a2622;transform:translateY(-1px)}
+a.gbtn:focus-visible,a.btn:focus-visible,a.fine:focus-visible{outline:2px solid rgba(245,158,11,.6);outline-offset:2px}
+a.fine{font-size:13px;color:var(--ink4);text-decoration:none;transition:color .2s}a.fine:hover{color:var(--ink)}
+/* the page eases in, one piece after another */
+main>*{opacity:0;animation:rise .9s var(--ease) forwards}
+main>*:nth-child(1){animation-delay:.05s}main>*:nth-child(2){animation-delay:.15s}main>*:nth-child(3){animation-delay:.25s}main>*:nth-child(4){animation-delay:.35s}main>*:nth-child(5){animation-delay:.45s}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes hz{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){main>*,.horizon{animation:none!important;opacity:1!important;transform:none!important}.mark .rays{animation:none}}
+</style></head><body>
+<div class="scene" aria-hidden="true"></div><span class="horizon" aria-hidden="true"></span>
+<main>
+<svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="56" y2="56"><stop offset="0" stop-color="#f59e0b"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs>
+<g class="rays" stroke="url(#g)" stroke-width="2.4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 23 : 27; return `<line x1="${(28 + c * 17).toFixed(1)}" y1="${(28 + s * 17).toFixed(1)}" x2="${(28 + c * r).toFixed(1)}" y2="${(28 + s * r).toFixed(1)}"/>`; }).join('')}</g>
+<circle cx="28" cy="28" r="11" fill="url(#g)"/></svg>
+<div><h1>Helios</h1><div class="say">/ˈhē-lē-ōs/</div></div>
+${line ? `<p class="${long ? 'body' : 'line'}">${line}</p>` : `<p class="line">Everyone is their own sun.</p>`}
+<div class="cta">${button ? (href === '/auth/google' ? `<a class="gbtn" id="go" href="${href}">${GLOGO}<span>${button}</span></a>` : `<a class="btn" id="go" href="${href}">${button}</a>`) : ''}${after}</div>
 </main>
 <script>
 // keep an invite link's #part through the trip to Google and back
