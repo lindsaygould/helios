@@ -60,6 +60,8 @@ async function checkToken(token, clientId){
   } catch (e) { return null; }
 }
 
+// Google's "G", as its sign-in branding asks for on a Continue with Google button
+const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 // ---- pages, in the same paper-and-pencil look as Helios ----
 function page(line, button, href, status = 200, script = ''){
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -71,16 +73,21 @@ function page(line, button, href, status = 200, script = ''){
 html,body{height:100%;margin:0}
 body{background:radial-gradient(ellipse at 50% 40%,#f4e7cf 0%,var(--paper) 62%);color:var(--ink);display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em}
 main{display:grid;justify-items:center;gap:22px;text-align:center;padding:24px}
-svg{width:120px;height:120px;overflow:visible}
+main>svg{width:120px;height:120px;overflow:visible}
 h1{margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;letter-spacing:.01em;text-transform:uppercase}
 p{margin:0;color:var(--muted);max-width:30ch;line-height:1.6}
 a.btn{color:var(--paper);background:var(--ink);text-decoration:none;border-radius:999px;padding:11px 22px;transition:background .2s}
 a.btn:hover,a.btn:focus-visible{background:var(--pen);outline:none}
+/* Google's own sign-in button, per its branding rules: white, grey outline, the four-colour G */
+a.gbtn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 12px;background:#fff;border:1px solid #747775;border-radius:999px;color:#1f1f1f;text-decoration:none;font:500 14px/20px Roboto,Arial,sans-serif;letter-spacing:.25px;transition:background .2s,box-shadow .2s}
+a.gbtn:hover{background:#f8f9fa;box-shadow:0 1px 2px rgba(60,64,67,.3),0 1px 3px 1px rgba(60,64,67,.15)}
+a.gbtn:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+a.gbtn svg{width:20px;height:20px}
 </style></head><body><main>
 <svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="none" stroke="#2a2622" stroke-width="1.1" stroke-linecap="round">
 <circle r="15" fill="#2a2622"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 34 : 42; return `<line x1="${(c * 24).toFixed(1)}" y1="${(s * 24).toFixed(1)}" x2="${(c * r).toFixed(1)}" y2="${(s * r).toFixed(1)}"/>`; }).join('')}
 </g></svg>
-<h1>Helios</h1>${line ? `<p>${line}</p>` : ''}${button ? `<a class="btn" id="go" href="${href}">${button}</a>` : ''}
+<h1>Helios</h1>${line ? `<p>${line}</p>` : ''}${button ? (href === '/auth/google' ? `<a class="gbtn" id="go" href="${href}">${GLOGO}<span>${button}</span></a>` : `<a class="btn" id="go" href="${href}">${button}</a>`) : ''}
 </main>
 <script>
 // keep an invite link's #part through the trip to Google and back
