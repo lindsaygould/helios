@@ -71,7 +71,7 @@ function page(line, button, href, status = 200, script = ''){
 <style>
 :root{--paper:#fbf8f2;--ink:#2a2622;--muted:#8a8178;--rule:#cfc6ba;--pen:#2b3f9e}
 html,body{height:100%;margin:0}
-body{background:radial-gradient(ellipse at 50% 40%,#f4e7cf 0%,var(--paper) 62%);color:var(--ink);display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em}
+body{background:radial-gradient(ellipse 110% 42% at 50% 58%,#f4e7cf 0%,var(--paper) 100%) fixed,var(--paper);color:var(--ink);display:grid;place-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em}
 main{display:grid;justify-items:center;gap:22px;text-align:center;padding:24px}
 main>svg{width:120px;height:120px;overflow:visible}
 h1{margin:0;font-family:'Newsreader',serif;font-weight:300;font-size:34px;letter-spacing:.01em;text-transform:uppercase}
