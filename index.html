@@ -373,11 +373,83 @@ body.rising #close,body.making #close{display:inline-block}
 #close:hover{color:var(--ink)}
 .top>span:last-child{display:flex;align-items:center;justify-content:flex-end}
 .xword{font-weight:500;font-size:12px;letter-spacing:0;text-transform:none;fill:rgb(var(--ink-600))}
+
+/* ════════════════════════════════════════════════════════════════════
+   Dog-Ear colours and hand, on the Kairos frame. Type is black ink;
+   grey carries the secondary detail; pen blue is only focus and the lit
+   item; the webs are graphite pencil written in Gould Hand.
+   ════════════════════════════════════════════════════════════════════ */
+@font-face{font-family:"Gould Hand";src:url(/fonts/GouldHand-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{
+  --ink-900:27 27 25;--ink-800:27 27 25;--ink-700:27 27 25;--ink-600:95 94 88;--ink-500:95 94 88;--ink-400:179 177 168;--ink-300:214 212 205;--ink-200:229 228 222;--ink-100:236 235 229;
+  --canvas:246 245 241;--line:224 222 215;--line-strong:179 177 168;
+  --a50:227 231 246;--a100:227 231 246;--a400:255 255 255;--a500:43 63 158;--a600:43 63 158;--a700:43 63 158;
+  --graphite:#76746d;--graphite-soft:#a9a79f;
+  --hand:"Gould Hand",Inter,ui-sans-serif,system-ui,sans-serif;
+  --grad-brand:rgb(27 27 25);
+  --wash:radial-gradient(120% 80% at 4% -14%,rgb(245 158 11/.06),transparent 56%),radial-gradient(82% 90% at 98% 112%,rgb(251 191 36/.04),transparent 60%);
+}
+body[data-view=interests]{--glow:rgb(245 158 11/.13)}
+body[data-view=adjectives]{--glow:rgb(251 113 133/.10)}
+body[data-view=identities]{--glow:rgb(47 106 60/.09)}
+body[data-view=orbit]{--glow:rgb(43 63 158/.09)}
+body[data-view=make]{--glow:rgb(120 110 180/.09)}
+body:not([data-view]){--glow:rgb(245 158 11/.12)}
+.micro,.foot .micro,.hintline,.gd{color:rgb(var(--ink-500))}
+.wm::before{background:var(--ink);box-shadow:none;width:10px;height:10px}
+.views button[aria-pressed="true"] .ic{color:#fff}
+.btn.primary .ic{color:#fff}
+.sect::before{background:var(--ink)}
+.grow .ic,.welopt .ic{color:var(--ink)}
+.rdots span.on{background:var(--ink)}
+.field:focus{border-color:var(--pen);box-shadow:0 0 0 3px rgb(43 63 158/.12)}
+
+/* the webs: graphite pencil, words in Gould Hand, all in ink */
+.edge{stroke:var(--graphite);opacity:.75}
+.edge.ghost{stroke:var(--graphite-soft);opacity:.7}
+.node.hub circle{fill:var(--graphite)}
+.node.leaf circle{fill:var(--paper);stroke:var(--graphite)}
+.node.center text{font-family:var(--hand);font-weight:400;font-size:46px;letter-spacing:.005em;fill:var(--ink)}
+.node.hub text{font-family:var(--hand);font-weight:400;font-size:22px;letter-spacing:.01em;fill:var(--ink)}
+.node.leaf text,.node.leaf text.as-written{font-family:var(--hand);font-weight:400;font-size:18px;letter-spacing:.01em;fill:var(--ink)}
+.cname,.xname{font-family:var(--hand);font-weight:400;font-size:28px;letter-spacing:.01em;fill:var(--ink)}
+.xword{font-family:var(--hand);font-weight:400;font-size:17px;fill:var(--ink)}
+.bignum{fill:var(--ink)}
+.sharedrow,.sharedword,.sharename{font-family:var(--hand);font-weight:400;fill:var(--ink)}
+svg.focus .edge.on{stroke:var(--pen);opacity:1}
+svg.focus .node.on.hub circle{fill:var(--pen)}
+svg.focus .node.on.leaf circle{stroke:var(--pen);fill:rgb(var(--a50))}
+svg.focus .node.on text{fill:var(--pen)}
+.node.lit circle,.odot.pen{fill:var(--pen)}.node.lit text{fill:var(--pen)!important}
+.edge.litline{stroke:var(--pen)}
+.odot{fill:var(--graphite)}
+/* the Rise question and the welcome line read as a note in her hand */
+.rq{font-family:var(--hand);font-weight:400;font-size:34px;letter-spacing:.005em;transform:rotate(-1deg)}
+@media (max-width:760px){.rq{font-size:28px}}
+
+/* ════════ the map moves and zooms in place, on every screen ════════ */
+main,body.orbiting main,body.rising main,body.making main{position:fixed;inset:0;display:grid;overflow:hidden;padding:84px 24px 150px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+body.panning main{cursor:grabbing}
+#web,body.orbiting #web,body.rising #web,body.making #web{width:100%;height:100%;max-width:none;margin:0;overflow:visible;touch-action:none}
+.node,body.orbiting .node,body.making .node{touch-action:none;cursor:pointer}
+.top,.foot,.vtools,.otools,.rtools,.editbar,.toast,.toolbar{z-index:5}
+.fitbtn{position:fixed;right:24px;bottom:60px;z-index:6;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid rgb(var(--line));border-radius:10px;background:rgb(255 255 255/.85);color:var(--ink);box-shadow:var(--sh-pop);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:kx-rise .3s var(--ease-soft) both}
+.fitbtn[hidden]{display:none}
+.fitbtn .ic{width:15px;height:15px}
+.fitbtn:hover{transform:translateY(-1px)}
+.fitbtn:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media (max-width:760px){
+  main,body.orbiting main,body.rising main,body.making main{padding:118px 8px 190px}
+  body.rising main{padding-bottom:330px}
+  .fitbtn{right:14px;bottom:auto;top:118px}
+  /* the words get a little bigger on a phone */
+  .node.hub text{font-size:26px}.node.leaf text,.node.leaf text.as-written{font-size:22px}.node.center text{font-size:52px}
+}
 </style>
 </head>
 <body>
 <header class="top"><span class="wm">Helios</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Rise" title="Rise" hidden>+</button><button class="corner ibtn" id="helpbtn" aria-label="How Helios works" title="How Helios works"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 6.3v3.5"/><circle cx="7" cy="4.4" r=".4" fill="currentColor"/></svg></button><button class="corner ibtn" id="setbtn" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5h10M2 9.5h10"/><circle cx="5" cy="4.5" r="1.4" fill="var(--paper)"/><circle cx="9" cy="9.5" r="1.4" fill="var(--paper)"/></svg></button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
-<main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Helios, as a web"></svg></main>
+<main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Helios, as a web"></svg></main><button class="fitbtn" id="fitbtn" type="button" hidden aria-label="Show the whole map" title="Show the whole map"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <div class="picker" hidden>
   <h2>Make your own</h2>
@@ -422,6 +494,108 @@ const ME = window.HELIOS_ME || { role: 'guest' }, OWNER = ME.role === 'owner';
 const VIEWS = window.HELIOS_VIEWS || {"interests": {"nodes": [{"id": "me", "label": "me", "kind": "center", "x": 760, "y": 470}], "edges": []}, "adjectives": {"nodes": [{"id": "me", "label": "me", "kind": "center", "x": 760, "y": 470}], "edges": []}, "identities": {"nodes": [{"id": "me", "label": "me", "kind": "center", "x": 760, "y": 470}], "edges": []}};
 const CATS = { interests: 'Planets', adjectives: 'Adjectives', identities: 'Elements' };
 const svg = document.getElementById('web'), NS = 'http://www.w3.org/2000/svg';
+// ---- move and zoom, like a map: drag the paper to move, pinch (or ctrl/⌘-scroll, or a trackpad pinch) to zoom,
+// double-tap the paper to fit it again. Taps on words still work; a drag never counts as a tap. ----
+const PZ = { base: null, str: '', v: null, fit: null, ptrs: new Map(), pinch: null, pan: null, moved: false, user: false };
+const _setAttr = Element.prototype.setAttribute;
+svg.setAttribute = function(k, val){
+  if (k !== 'viewBox') return _setAttr.call(this, k, val);
+  if (val !== PZ.str || !PZ.v) { // a new drawing: fit it; the same drawing repainted keeps where you've moved to
+    PZ.str = val; const [x, y, w, h] = String(val).split(/[\s,]+/).map(Number);
+    PZ.base = { x, y, w, h }; PZ.fit = fitView(PZ.base); PZ.v = { ...PZ.fit }; PZ.user = false;
+  }
+  pzApply();
+};
+// on a tall phone screen, open closer in (most of the height, a good share of the width) so the words are readable
+function fitView(b){
+  const r = svg.getBoundingClientRect(), a = r.width > 0 && r.height > 0 ? r.width / r.height : b.w / b.h;
+  if (a >= b.w / b.h * 0.85) return { ...b };
+  const w = Math.min(b.w, Math.max(b.w * 0.6, b.h * a)), h = w / a;
+  return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - h) / 2, w, h };
+}
+function pzApply(){
+  const v = PZ.v; if (!v) return;
+  _setAttr.call(svg, 'viewBox', `${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.toFixed(1)} ${v.h.toFixed(1)}`);
+  const f = PZ.fit, off = f && (Math.abs(v.w - f.w) > 2 || Math.abs(v.x - f.x) > 6 || Math.abs(v.y - f.y) > 6);
+  const b = document.getElementById('fitbtn'); if (b) b.hidden = !off;
+}
+const toSvg = (cx, cy) => { const m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 }; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
+function zoomAt(cx, cy, k){ // k > 1 zooms in, around the screen point
+  const v = PZ.v, b = PZ.base; if (!v) return;
+  const nw = Math.min(Math.max(v.w / k, b.w * 0.18), b.w * 2.2), kk = v.w / nw, p = toSvg(cx, cy);
+  PZ.v = { x: p.x - (p.x - v.x) / kk, y: p.y - (p.y - v.y) / kk, w: nw, h: v.h / kk }; PZ.user = true; pzApply();
+}
+function panBy(dx, dy){ // screen pixels
+  const m = svg.getScreenCTM(); if (!m || !PZ.v) return;
+  PZ.v.x -= dx / m.a; PZ.v.y -= dy / m.d; PZ.user = true; pzApply();
+}
+function pzFit(animate){
+  if (!PZ.fit) return;
+  const from = { ...PZ.v }, to = { ...PZ.fit }, t0 = performance.now();
+  if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { PZ.v = to; PZ.user = false; return pzApply(); }
+  const step = t => { const k = Math.min(1, (t - t0) / 380), e = 1 - Math.pow(1 - k, 3);
+    PZ.v = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+    pzApply(); if (k < 1) requestAnimationFrame(step); else PZ.user = false; };
+  requestAnimationFrame(step);
+}
+const pzArea = document.querySelector('main');
+// what a finger on these should do is theirs (tap a word, drag a person in Arrange), not a move
+const pzOwn = t => t.closest('.node, [data-p], [data-h], [data-c], [data-add], a, button, input, .ghost');
+pzArea.addEventListener('pointerdown', e => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
+  if (PZ.ptrs.size === 0 && pzOwn(e.target)) return;
+  PZ.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  PZ.moved = false;
+  if (PZ.ptrs.size === 1) PZ.pan = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY };
+  if (PZ.ptrs.size === 2) { const [a, b] = [...PZ.ptrs.values()]; PZ.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; PZ.pan = null; }
+  try { pzArea.setPointerCapture(e.pointerId); } catch (err) {}
+}, true);
+pzArea.addEventListener('pointermove', e => {
+  if (!PZ.ptrs.has(e.pointerId)) return;
+  PZ.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (PZ.ptrs.size >= 2 && PZ.pinch) {
+    const [a, b] = [...PZ.ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    if (PZ.pinch.d > 0) zoomAt(mx, my, d / PZ.pinch.d);
+    panBy(mx - PZ.pinch.mx, my - PZ.pinch.my);
+    PZ.pinch = { d, mx, my }; PZ.moved = true; e.preventDefault(); return;
+  }
+  if (PZ.pan) {
+    if (!PZ.moved && Math.hypot(e.clientX - PZ.pan.sx, e.clientY - PZ.pan.sy) < 6) return;
+    if (!PZ.moved) document.body.classList.add('panning');
+    PZ.moved = true; panBy(e.clientX - PZ.pan.x, e.clientY - PZ.pan.y); PZ.pan.x = e.clientX; PZ.pan.y = e.clientY; e.preventDefault();
+  }
+}, true);
+const pzEnd = e => {
+  if (!PZ.ptrs.has(e.pointerId)) return;
+  PZ.ptrs.delete(e.pointerId);
+  if (PZ.ptrs.size === 1) { const [a] = [...PZ.ptrs.values()]; PZ.pan = { x: a.x, y: a.y, sx: a.x, sy: a.y }; PZ.pinch = null; }
+  if (PZ.ptrs.size === 0) { PZ.pan = PZ.pinch = null; document.body.classList.remove('panning'); if (PZ.moved) { PZ.swallow = true; setTimeout(() => PZ.swallow = false, 0); } }
+};
+pzArea.addEventListener('pointerup', pzEnd, true);
+pzArea.addEventListener('pointercancel', pzEnd, true);
+// a drag that ends on the paper shouldn't also count as a tap (which would clear a selection)
+pzArea.addEventListener('click', e => { if (PZ.swallow) { e.stopPropagation(); e.preventDefault(); PZ.swallow = false; } }, true);
+pzArea.addEventListener('wheel', e => {
+  if (e.target.closest('input, textarea, select')) return;
+  e.preventDefault();
+  if (e.ctrlKey || e.metaKey) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0025)); // trackpad pinch arrives as ctrl+wheel
+  else panBy(-e.deltaX, -e.deltaY);
+}, { passive: false });
+// double-tap or double-click the paper: back to the whole map
+let pzLastTap = 0;
+pzArea.addEventListener('pointerup', e => {
+  if (PZ.moved || pzOwn(e.target)) return;
+  const now = Date.now(); if (now - pzLastTap < 300) { pzFit(true); pzLastTap = 0; } else pzLastTap = now;
+});
+addEventListener('resize', () => { if (!PZ.base) return; PZ.fit = fitView(PZ.base); if (!PZ.user) PZ.v = { ...PZ.fit }; pzApply(); });
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select') || !PZ.v) return;
+  if (e.key === '+' || e.key === '=') { const r = svg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.25); }
+  else if (e.key === '-') { const r = svg.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, 0.8); }
+  else if (e.key === '0') pzFit(true);
+});
+{ const fb = document.getElementById('fitbtn'); if (fb) fb.addEventListener('click', () => pzFit(true)); }
+
 const DEFS = `<defs><filter id="pencil" x="-2%" y="-2%" width="104%" height="104%">
   <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="wob"/>
   <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="drawn"/>
@@ -1730,13 +1904,10 @@ function personGraph(id, name){
 
 // ---- How Helios works: shown once on a first visit, and any time from the ⓘ ----
 const GUIDE = [
-  ['planets', 'Planets', 'What pulls you in: your interests, around your name.'],
-  ['adjectives', 'Adjectives', 'Words that describe you.'],
-  ['elements', 'Elements', 'What you\'re made of: sister, photographer, athlete.'],
-  ['orbit', 'Orbit', 'Your people. Tap someone to see their sun, or your mutuals.'],
-  ['plus', 'Add', 'The + on any page, or the dashed + on your map.'],
-  ['edit', 'Edit', 'Changes wait for Save. Discard puts everything back.'],
-  ['lock', 'Who sees what', 'Each page is Public or Private, in Settings.']
+  ['planets', 'Your sun', 'Your interests, words and roles, around your name.'],
+  ['orbit', 'Orbit', 'Your people. Tap someone to compare.'],
+  ['plus', 'Add', 'The + adds to any page.'],
+  ['arrange', 'Move around', 'Drag to move. Pinch to zoom.']
 ];
 function openHelp(){
   const card = $('#helpcard'); card.replaceChildren();

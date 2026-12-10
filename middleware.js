@@ -70,25 +70,26 @@ function page(line, button, href, status = 200, script = '', after = ''){
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1c1916;--ink6:#585249;--ink4:#a69f94;--line:#e6e2db;--ease:cubic-bezier(.16,1,.3,1);--grad:linear-gradient(103deg,#f59e0b,#fb923c 45%,#fb7185)}
+@font-face{font-family:"Gould Hand";src:url(/fonts/GouldHand-Regular.woff2) format("woff2");font-display:swap}
+:root{--ink:#1b1b19;--ink6:#5f5e58;--ink4:#5f5e58;--line:#e0ded7;--paper:#f6f5f1;--pen:#2b3f9e;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;color:var(--ink);background:#fff;display:grid;place-items:center;overflow:hidden}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;color:var(--ink);background:var(--paper);display:grid;place-items:center;overflow:hidden}
 /* the dawn scene, layered like Kairos: sky, a low sun glow, faint ridges, a soft white scrim, the horizon */
 .scene{position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    linear-gradient(to bottom,#fff 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.3) 100%),
-    radial-gradient(60% 70% at 50% 102%,rgba(245,158,11,.30) 0%,rgba(251,191,36,.14) 34%,rgba(245,158,11,0) 64%),
+    linear-gradient(to bottom,#f6f5f1 0%,rgba(246,245,241,.55) 50%,rgba(246,245,241,.25) 100%),
+    radial-gradient(60% 70% at 50% 102%,rgba(245,158,11,.20) 0%,rgba(251,191,36,.09) 34%,rgba(245,158,11,0) 64%),
     radial-gradient(120% 60% at 18% 118%,rgba(148,163,184,.16) 0%,transparent 46%),
     radial-gradient(120% 56% at 84% 122%,rgba(148,163,184,.13) 0%,transparent 44%),
-    linear-gradient(to top,#fff 0%,#fffaf2 26%,#fef0dd 50%,#f4f1ea 70%,#eaf1fa 100%);
+    linear-gradient(to top,#f6f5f1 0%,#f8f1e6 30%,#f6f5f1 70%,#f1f2f2 100%);
   box-shadow:inset 0 -60px 80px -60px rgba(24,24,27,.08)}
-.horizon{position:fixed;left:0;right:0;bottom:0;height:1px;background:linear-gradient(to right,transparent,rgba(245,158,11,.7),transparent);transform-origin:center;opacity:0;animation:hz 1.4s .3s var(--ease) forwards}
+.horizon{position:fixed;left:0;right:0;bottom:0;height:1px;background:linear-gradient(to right,transparent,rgba(27,27,25,.35),transparent);transform-origin:center;opacity:0;animation:hz 1.4s .3s var(--ease) forwards}
 main{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;max-width:44rem}
 .mark{width:64px;height:64px;overflow:visible}
 .mark .rays{transform-origin:28px 28px;animation:turn 60s linear infinite}
-h1{margin:14px 0 0;font-weight:800;font-size:clamp(48px,9vw,64px);line-height:1;letter-spacing:-.045em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-bottom:.08em}
-.say{margin-top:4px;font-size:18px;letter-spacing:.02em;color:var(--ink4)}
-.line{margin:34px 0 0;font-weight:500;font-size:clamp(22px,3.4vw,28px);line-height:1.3;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+h1{margin:14px 0 0;font-weight:800;font-size:clamp(48px,9vw,64px);line-height:1;letter-spacing:-.045em;color:var(--ink);padding-bottom:.08em}
+.say{margin-top:6px;font-size:17px;letter-spacing:.02em;color:var(--ink6)}
+.line{margin:30px 0 0;font-family:"Gould Hand",Inter,sans-serif;font-weight:400;font-size:clamp(34px,5vw,44px);line-height:1.15;letter-spacing:.005em;color:var(--ink);transform:rotate(-1.2deg);text-wrap:balance}
 .body{margin:30px 0 0;font-size:16px;line-height:1.65;color:var(--ink6);max-width:34rem;text-wrap:pretty}
 .cta{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
 a.gbtn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:248px;padding:11px 20px;border-radius:10px;font:500 14px/20px Inter,sans-serif;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .2s,border-color .2s}
@@ -96,8 +97,8 @@ a.gbtn{color:var(--ink);background:rgba(255,255,255,.85);border:1px solid var(--
 a.gbtn:hover{background:#fff;border-color:#d6d1c8;transform:translateY(-1px);box-shadow:0 10px 28px -8px rgba(61,51,38,.14)}
 a.gbtn svg{width:18px;height:18px;flex:none}
 a.btn{color:#fff;background:var(--ink)}a.btn:hover{background:#2a2622;transform:translateY(-1px)}
-a.gbtn:focus-visible,a.btn:focus-visible,a.fine:focus-visible{outline:2px solid rgba(245,158,11,.6);outline-offset:2px}
-a.fine{font-size:13px;color:var(--ink4);text-decoration:none;transition:color .2s}a.fine:hover{color:var(--ink)}
+a.gbtn:focus-visible,a.btn:focus-visible,a.fine:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+a.fine{font-size:13px;color:var(--ink6);text-decoration:none;transition:color .2s}a.fine:hover{color:var(--ink)}
 /* the page eases in, one piece after another */
 main>*{opacity:0;animation:rise .9s var(--ease) forwards}
 main>*:nth-child(1){animation-delay:.05s}main>*:nth-child(2){animation-delay:.15s}main>*:nth-child(3){animation-delay:.25s}main>*:nth-child(4){animation-delay:.35s}main>*:nth-child(5){animation-delay:.45s}
@@ -108,9 +109,9 @@ main>*:nth-child(1){animation-delay:.05s}main>*:nth-child(2){animation-delay:.15
 </style></head><body>
 <div class="scene" aria-hidden="true"></div><span class="horizon" aria-hidden="true"></span>
 <main>
-<svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="56" y2="56"><stop offset="0" stop-color="#f59e0b"/><stop offset=".5" stop-color="#fb923c"/><stop offset="1" stop-color="#fb7185"/></linearGradient></defs>
-<g class="rays" stroke="url(#g)" stroke-width="2.4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 23 : 27; return `<line x1="${(28 + c * 17).toFixed(1)}" y1="${(28 + s * 17).toFixed(1)}" x2="${(28 + c * r).toFixed(1)}" y2="${(28 + s * r).toFixed(1)}"/>`; }).join('')}</g>
-<circle cx="28" cy="28" r="11" fill="url(#g)"/></svg>
+<svg class="mark" viewBox="0 0 56 56" aria-hidden="true"><defs></defs>
+<g class="rays" stroke="#1b1b19" stroke-width="2" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), r = a % 90 ? 23 : 27; return `<line x1="${(28 + c * 17).toFixed(1)}" y1="${(28 + s * 17).toFixed(1)}" x2="${(28 + c * r).toFixed(1)}" y2="${(28 + s * r).toFixed(1)}"/>`; }).join('')}</g>
+<circle cx="28" cy="28" r="10" fill="#1b1b19"/></svg>
 <div><h1>Helios</h1><div class="say">/ˈhē-lē-ōs/</div></div>
 ${line ? `<p class="${long ? 'body' : 'line'}">${line}</p>` : `<p class="line">Everyone is their own sun.</p>`}
 <div class="cta">${button ? (href === '/auth/google' ? `<a class="gbtn" id="go" href="${href}">${GLOGO}<span>${button}</span></a>` : `<a class="btn" id="go" href="${href}">${button}</a>`) : ''}${after}</div>
@@ -185,6 +186,8 @@ else location.replace(q.get('error')?'/auth/google':'/');`);
   }
   if (path === '/auth/failed') return page('That sign-in didn’t go through.', 'Try again', '/auth/google', 400);
   if (path === '/auth/notlisted') return page('This Google account isn’t on the list for Helios yet.', 'Use another account', '/auth/google', 403);
+  // the handwriting font is public too: the sign-in page uses it
+  if (path.startsWith('/fonts/')) return;
   // the privacy note is public, so Google and anyone signing in can read it first
   if (path === '/privacy') return page('Helios uses Google sign-in only to learn your name and email address, so it knows who you are. It asks for nothing else from your Google account. What you add to Helios is kept in your own browser. Nothing is sold or shared. Questions: lindsayagould@gmail.com', 'Back to Helios', '/', 200);
   if (path === '/auth/logout') return redirect('/', [setCookie(SESSION, '', 0)]);
