@@ -16,6 +16,9 @@ export const config = { matcher: '/(.*)' };
 
 // Helios's Google OAuth client (project "Helios", innate-streamer-517219-d1). A client ID is public, not a secret.
 const CLIENT_ID = '660248574177-2hbqdlagavvmo9ud8g783th81ohv3u39.apps.googleusercontent.com';
+// For now Helios is open: no sign-in, and everyone who opens the link gets the owner's version, so it's
+// one click to test. Set this to false (or HELIOS_OPEN=0 in Vercel) to turn Google sign-in back on.
+const OPEN = process.env.HELIOS_OPEN !== '0';
 const SESSION = 'helios_session', STATE = 'helios_state', DAYS = 30;
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -150,6 +153,10 @@ function passwordGate(req){
 
 export default async function middleware(req){
   const url = new URL(req.url), path = url.pathname;
+  if (OPEN) {
+    if (path === '/me.js') return js('window.HELIOS_ME={"role":"owner"};');
+    return; // every page and file, the owner's draft included
+  }
   const id = process.env.GOOGLE_CLIENT_ID || CLIENT_ID;
   if (!id) return passwordGate(req);
 
