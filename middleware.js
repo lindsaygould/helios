@@ -152,6 +152,8 @@ function passwordGate(req){
 
 export default async function middleware(req){
   const url = new URL(req.url), path = url.pathname;
+  // Lindsay's interests page is public, on its own address and at /interests
+  if (url.hostname.startsWith('lindsaygould-interests') || path === '/interests' || path === '/interests.html') return;
   if (OPEN) {
     if (path === '/me.js') return js('window.HELIOS_ME={"role":"owner"};');
     return; // every page and file, the owner's draft included

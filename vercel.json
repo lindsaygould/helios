@@ -1,1 +1,15 @@
-{ "cleanUrls": true }
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "lindsaygould-interests.vercel.app"
+        }
+      ],
+      "destination": "/interests"
+    }
+  ]
+}
