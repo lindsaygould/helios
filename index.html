@@ -2015,11 +2015,9 @@ function chooseMode(m, restart){
   $('#welcome').hidden = true; closePanels(); $('#oas').replaceChildren();
   if (m === 'fresh' && (!O.me || O.rise || restart)) { history.replaceState(null, '', location.pathname + location.search + '#rise'); curHash = 'rise'; openRise(); return; }
   history.replaceState(null, '', location.pathname + location.search); curHash = ''; render('interests');
-  let seen = null; try { seen = localStorage.getItem('helios-seen-guide'); } catch (e) {}
-  if (!seen) openHelp();
 }
-// a first visit asks which way to begin; someone arriving by invite goes straight to Rise
-setTimeout(() => { if (!getMode() && !rising()) openWelcome(); }, 300);
+// a first visit opens straight onto the app (the draft); the fresh start lives in Settings → Version
+if (OWNER && !getMode()) { try { localStorage.setItem(MODE_KEY, 'draft'); } catch (e) {} }
 
 
 // ---- routing: #adjectives, #identities, #orbit, #make ----
