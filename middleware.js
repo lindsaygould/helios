@@ -73,7 +73,6 @@ function page(line, button, href, status = 200, script = '', after = ''){
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:"Gould Hand";src:url(/fonts/GouldHand-Regular.woff2) format("woff2");font-display:swap}
 :root{--ink:#1b1b19;--ink6:#5f5e58;--ink4:#5f5e58;--line:#e0ded7;--paper:#f6f5f1;--pen:#2b3f9e;--ease:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;font-feature-settings:"cv02","cv03","cv04","cv11";-webkit-font-smoothing:antialiased;color:var(--ink);background:var(--paper);display:grid;place-items:center;overflow:hidden}
@@ -92,7 +91,7 @@ main{display:flex;flex-direction:column;align-items:center;text-align:center;pad
 .mark .rays{transform-origin:28px 28px;animation:turn 60s linear infinite}
 h1{margin:14px 0 0;font-weight:800;font-size:clamp(48px,9vw,64px);line-height:1;letter-spacing:-.045em;color:var(--ink);padding-bottom:.08em}
 .say{margin-top:6px;font-size:17px;letter-spacing:.02em;color:var(--ink6)}
-.line{margin:30px 0 0;font-family:"Gould Hand",Inter,sans-serif;font-weight:400;font-size:clamp(34px,5vw,44px);line-height:1.15;letter-spacing:.005em;color:var(--ink);transform:rotate(-1.2deg);text-wrap:balance}
+.line{margin:34px 0 0;font-weight:500;font-size:clamp(22px,3.4vw,28px);line-height:1.3;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .body{margin:30px 0 0;font-size:16px;line-height:1.65;color:var(--ink6);max-width:34rem;text-wrap:pretty}
 .cta{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
 a.gbtn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:248px;padding:11px 20px;border-radius:10px;font:500 14px/20px Inter,sans-serif;text-decoration:none;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .2s,border-color .2s}

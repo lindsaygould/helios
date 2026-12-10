@@ -405,18 +405,14 @@ body:not([data-view]){--glow:rgb(245 158 11/.12)}
 .rdots span.on{background:var(--ink)}
 .field:focus{border-color:var(--pen);box-shadow:0 0 0 3px rgb(43 63 158/.12)}
 
-/* the webs: graphite pencil, words in Gould Hand, all in ink */
+/* the webs: graphite pencil, words in ink; only Lindsay's name is in her hand */
+.node.hub text,.node.leaf text,.node.center text,.cname,.xname,.xword{fill:var(--ink)}
+.node.center text.signed{font-family:var(--hand);font-weight:400;font-size:48px;letter-spacing:.005em}
 .edge{stroke:var(--graphite);opacity:.75}
 .edge.ghost{stroke:var(--graphite-soft);opacity:.7}
 .node.hub circle{fill:var(--graphite)}
 .node.leaf circle{fill:var(--paper);stroke:var(--graphite)}
-.node.center text{font-family:var(--hand);font-weight:400;font-size:46px;letter-spacing:.005em;fill:var(--ink)}
-.node.hub text{font-family:var(--hand);font-weight:400;font-size:22px;letter-spacing:.01em;fill:var(--ink)}
-.node.leaf text,.node.leaf text.as-written{font-family:var(--hand);font-weight:400;font-size:18px;letter-spacing:.01em;fill:var(--ink)}
-.cname,.xname{font-family:var(--hand);font-weight:400;font-size:28px;letter-spacing:.01em;fill:var(--ink)}
-.xword{font-family:var(--hand);font-weight:400;font-size:17px;fill:var(--ink)}
 .bignum{fill:var(--ink)}
-.sharedrow,.sharedword,.sharename{font-family:var(--hand);font-weight:400;fill:var(--ink)}
 svg.focus .edge.on{stroke:var(--pen);opacity:1}
 svg.focus .node.on.hub circle{fill:var(--pen)}
 svg.focus .node.on.leaf circle{stroke:var(--pen);fill:rgb(var(--a50))}
@@ -424,9 +420,6 @@ svg.focus .node.on text{fill:var(--pen)}
 .node.lit circle,.odot.pen{fill:var(--pen)}.node.lit text{fill:var(--pen)!important}
 .edge.litline{stroke:var(--pen)}
 .odot{fill:var(--graphite)}
-/* the Rise question and the welcome line read as a note in her hand */
-.rq{font-family:var(--hand);font-weight:400;font-size:34px;letter-spacing:.005em;transform:rotate(-1deg)}
-@media (max-width:760px){.rq{font-size:28px}}
 
 /* ════════ the map moves and zooms in place, on every screen ════════ */
 main,body.orbiting main,body.rising main,body.making main{position:fixed;inset:0;display:grid;overflow:hidden;padding:84px 24px 150px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
@@ -444,7 +437,7 @@ body.panning main{cursor:grabbing}
   body.rising main{padding-bottom:330px}
   .fitbtn{right:14px;bottom:auto;top:118px}
   /* the words get a little bigger on a phone */
-  .node.hub text{font-size:26px}.node.leaf text,.node.leaf text.as-written{font-size:22px}.node.center text{font-size:52px}
+  .node.hub text{font-size:19px}.node.leaf text,.node.leaf text.as-written{font-size:16px}.node.center text{font-size:40px}.node.center text.signed{font-size:56px}
 }
 </style>
 </head>
@@ -644,7 +637,8 @@ function draw(G, hitLines){
   G.nodes.forEach(n => {
     const g = el('g', { class: 'node ' + n.kind, tabindex: 0, role: 'button', 'aria-label': n.label }, gN);
     g.dataset.id = n.id;
-    if (n.kind === 'center') { el('text', { x: n.x, y: n.y + 10, 'text-anchor': 'middle' }, g).textContent = n.label; return; }
+    // Lindsay's own name is signed in her handwriting; everyone else's is set in type
+    if (n.kind === 'center') { const t = el('text', { x: n.x, y: n.y + 10, 'text-anchor': 'middle' }, g); t.textContent = n.label; if (n.label === 'Lindsay Gould') t.classList.add('signed'); return; }
     el('circle', { cx: n.x, cy: n.y, r: n.kind === 'hub' ? 3.6 : 3.2, class: 'pencil' }, g);
     if (hitLines) el('circle', { cx: n.x, cy: n.y, r: 16, class: 'grab' }, g);
     const off = 12; let anchor, tx, ty;
