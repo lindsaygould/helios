@@ -509,11 +509,80 @@ body.canvas:not(.orbiting):not(.rising) .toast{bottom:176px}
 #ctools .btn[aria-pressed="true"]{margin:0;padding:6px 10px}
 #ctools .btn.primary{padding:8px 14px}
 .marquee{fill:rgb(43 63 158/.06);stroke:var(--pen);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
+/* ════════ simple: the map on plain paper, a glow at the name, and one button ════════ */
+:root{--canvas:246 245 241}
+html,body,body[data-view]{background:#f6f5f1!important}
+.foot,#helpbtn,#vadd,#vedit{display:none!important}
+/* Helios, top left, takes you home */
+.wm{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:800 19px/1 var(--sans);letter-spacing:-.025em;color:var(--ink);border-radius:8px;padding:4px 6px;margin:-4px -6px}
+.wm::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.wm:hover{background:rgb(0 0 0/.04)}
+.wm:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+/* the page names: plain words, the one you're on in ink and underlined */
+.views{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:22px!important}
+.views button{background:none!important;box-shadow:none!important;padding:6px 0!important;border-radius:0!important;font:500 14px/18px var(--sans)!important;color:rgb(var(--ink-400))!important;border-bottom:1.5px solid transparent!important}
+.views button:hover{color:var(--ink)!important}
+.views button[aria-pressed="true"]{color:var(--ink)!important;border-bottom-color:var(--ink)!important}
+.views button .ic{display:none}
+.corner.ibtn{background:none;border:0;box-shadow:none;color:rgb(var(--ink-400))}
+.corner.ibtn:hover{color:var(--ink);transform:none}
+/* looking: nothing at the bottom but the Edit button */
+body.looking main{padding-bottom:90px}
+body.looking .vtools{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;bottom:84px}
+#vhint[hidden]{display:none}
+body.looking #vhint{font-size:13px;color:rgb(var(--ink-500));background:rgb(255 255 255/.85);border:1px solid rgb(var(--line));border-radius:999px;padding:6px 14px}
+.pill{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:6;display:inline-flex;align-items:center;gap:7px;font:500 13px/18px var(--sans);color:var(--ink);background:#fff;border:1px solid rgb(var(--line-strong));border-radius:999px;padding:8px 16px 8px 13px;cursor:pointer;box-shadow:var(--sh-card);transition:transform .25s var(--ease-soft),box-shadow .25s}
+.pill .ic{width:13px;height:13px;margin:0}
+.pill:hover{transform:translateX(-50%) translateY(-1px);box-shadow:var(--sh-pop)}
+.pill:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.pill[hidden],body.rising .pill,body.making .pill,body.homeopen .pill{display:none}
+/* Orbit: just your people until the tray is opened */
+body.trayshut .otools{display:none}
+body.trayshut .ghost[data-add=orbit]{display:none}
+body.trayshut.orbiting main{padding-bottom:90px}
+/* editing: the tray rises with Done on the end */
+#cfinish[hidden]{display:none!important}
+#cfinish{margin-left:4px}
+/* ════════ Home ════════ */
+.home{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(42% 38% at 50% 46%,rgb(245 158 11/.16),rgb(245 158 11/.05) 55%,transparent 75%),#f6f5f1;animation:kx-backdrop .3s ease both}
+.home[hidden]{display:none}
+.homein{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.homein>*{animation:kx-rise .6s var(--ease-soft) both}
+.homein>:nth-child(2){animation-delay:.06s}.homein>:nth-child(3){animation-delay:.12s}.homein>:nth-child(4){animation-delay:.18s}.homein>:nth-child(5){animation-delay:.26s}.homein>:nth-child(6){animation-delay:.32s}
+.homesun{width:56px;height:56px;margin-bottom:18px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.homesun circle{fill:var(--ink);stroke:none}
+.homesun .rays{transform-origin:32px 32px;animation:hs-turn 40s linear infinite}
+@keyframes hs-turn{to{transform:rotate(360deg)}}
+.homeh{margin:0;font:800 clamp(48px,9vw,64px)/1 var(--sans);letter-spacing:-.045em;color:var(--ink)}
+.homep{margin:10px 0 0;font:400 14px/20px var(--sans);color:rgb(var(--ink-400))}
+.homel{margin:18px 0 0;font:500 17px/24px var(--sans);color:var(--ink)}
+.homeb{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+.hbtn{all:unset;cursor:pointer;font:500 14px/20px var(--sans);color:var(--ink);background:#fff;border:1px solid rgb(var(--line-strong));border-radius:10px;padding:10px 18px;box-shadow:var(--sh-card);transition:transform .2s var(--ease-soft),box-shadow .2s}
+.hbtn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hbtn:hover{transform:translateY(-1px);box-shadow:var(--sh-pop)}
+.hbtn:focus-visible,.hlink:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+.hlink{all:unset;cursor:pointer;margin-top:18px;font:500 13px/18px var(--sans);color:rgb(var(--ink-500));text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgb(var(--ink-300))}
+.hlink:hover{color:var(--ink)}
+.homec{position:absolute;bottom:22px;left:0;right:0;margin:0;text-align:center;font:400 12px/16px var(--sans);color:rgb(var(--ink-400))}
+#help{z-index:45}
+@media (prefers-reduced-motion:reduce){.homesun .rays,.homein>*{animation:none}}
+@media (max-width:760px){
+  .views{gap:16px!important}.views button{font-size:14px!important}
+  .pill{bottom:24px}
+  body.looking main{padding-bottom:70px}
+}
 </style>
 </head>
 <body>
-<header class="top"><span class="wm">Helios</span><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Rise" title="Rise" hidden>+</button><button class="corner ibtn" id="helpbtn" aria-label="How Helios works" title="How Helios works"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 6.3v3.5"/><circle cx="7" cy="4.4" r=".4" fill="currentColor"/></svg></button><button class="corner ibtn" id="setbtn" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5h10M2 9.5h10"/><circle cx="5" cy="4.5" r="1.4" fill="var(--paper)"/><circle cx="9" cy="9.5" r="1.4" fill="var(--paper)"/></svg></button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
+<header class="top"><button class="wm" id="homebtn" type="button" aria-label="Helios home">Helios</button><span class="micro label"><span class="views" role="group" aria-label="View">( <button data-v="interests">Planets</button> · <button data-v="adjectives">Adjectives</button> · <button data-v="identities">Elements</button> · <button data-v="orbit">Orbit</button> )</span><span id="mcat"></span></span><span style="justify-self:end;pointer-events:auto"><button class="corner" id="plus" aria-label="Rise" title="Rise" hidden>+</button><button class="corner ibtn" id="helpbtn" aria-label="How Helios works" title="How Helios works"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><path d="M7 6.3v3.5"/><circle cx="7" cy="4.4" r=".4" fill="currentColor"/></svg></button><button class="corner ibtn" id="setbtn" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4.5h10M2 9.5h10"/><circle cx="5" cy="4.5" r="1.4" fill="var(--paper)"/><circle cx="9" cy="9.5" r="1.4" fill="var(--paper)"/></svg></button><button class="corner" id="close" aria-label="Back" title="Back">×</button></span></header>
 <main><svg id="web" viewBox="60 70 1180 830" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Helios, as a web"></svg></main><button class="fitbtn" id="fitbtn" type="button" hidden aria-label="Show the whole map" title="Show the whole map"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<div class="home" id="home" hidden role="dialog" aria-modal="true" aria-label="Helios"><div class="homein">
+<svg class="homesun" viewBox="0 0 64 64" aria-hidden="true"><g class="rays"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12.2 12.2l5.7 5.7M46.1 46.1l5.7 5.7M12.2 51.8l5.7-5.7M46.1 17.9l5.7-5.7"/></g><circle cx="32" cy="32" r="11"/></svg>
+<h1 class="homeh">Helios</h1><p class="homep">/ˈhē-lē-ōs/</p><p class="homel">Everyone is their own sun.</p>
+<div class="homeb"><button class="hbtn primary" id="hmine" type="button">Open my sun</button><button class="hbtn" id="hfresh" type="button">Start fresh</button></div>
+<button class="hlink" id="hhow" type="button">How it works</button>
+</div><p class="homec">© 2026 Lindsay Gould</p></div>
 
 <div class="picker" hidden>
   <h2>Make your own</h2>
@@ -540,7 +609,7 @@ body.canvas:not(.orbiting):not(.rising) .toast{bottom:176px}
   <div class="orow demo"><span>Prototype · sample people · viewing as</span><select id="oas" aria-label="Viewing as"></select><button class="btn" id="oreset" type="button">Reset</button></div>
 </div>
 
-<div class="vtools micro"><p class="quiet hintline" id="vhint"></p><div class="oline"><button class="btn primary" id="vadd" type="button" title="Add"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg><span>Add</span></button><button class="btn" id="vedit" type="button" title="Edit"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 11.5l.8-3L9.6 2.2l2.2 2.2-6.3 6.3z"/></svg><span>Edit</span></button></div><div class="oline" id="ctools" hidden><input class="field" id="cin" maxlength="28" autocomplete="off" aria-label="Add a word"><button class="btn" id="cadd" type="button"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg><span>Add</span></button><button class="btn" id="cideas" type="button" aria-pressed="false">Ideas</button><button class="btn" id="ctidy" type="button">Tidy</button><button class="btn primary" id="cnext" type="button" hidden>Next</button><button class="btn" id="cdone" type="button" hidden>Done for now</button></div></div><aside class="shelf" id="shelf" hidden aria-label="Ideas"></aside><div class="cmenu" id="cmenu" role="menu" hidden></div><input class="field cedit" id="cedit" hidden autocomplete="off" aria-label="Edit word"><div id="live" class="sr" aria-live="polite"></div>
+<div class="vtools micro"><p class="quiet hintline" id="vhint"></p><div class="oline"><button class="btn primary" id="vadd" type="button" title="Add"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg><span>Add</span></button><button class="btn" id="vedit" type="button" title="Edit"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 11.5l.8-3L9.6 2.2l2.2 2.2-6.3 6.3z"/></svg><span>Edit</span></button></div><div class="oline" id="ctools" hidden><input class="field" id="cin" maxlength="28" autocomplete="off" aria-label="Add a word"><button class="btn" id="cadd" type="button"><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"/></svg><span>Add</span></button><button class="btn" id="cideas" type="button" aria-pressed="false">Ideas</button><button class="btn" id="ctidy" type="button">Tidy</button><button class="btn primary" id="cnext" type="button" hidden>Next</button><button class="btn" id="cdone" type="button" hidden>Done for now</button><button class="btn primary" id="cfinish" type="button" hidden>Done</button></div></div><button class="pill" id="editpill" type="button" hidden><svg class="ic" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 11.5l.8-3L9.6 2.2l2.2 2.2-6.3 6.3z"/></svg><span>Edit</span></button><aside class="shelf" id="shelf" hidden aria-label="Ideas"></aside><div class="cmenu" id="cmenu" role="menu" hidden></div><input class="field cedit" id="cedit" hidden autocomplete="off" aria-label="Edit word"><div id="live" class="sr" aria-live="polite"></div>
 <div class="leave" id="help" hidden role="dialog" aria-modal="true" aria-label="How Helios works"><div class="leavecard wide" id="helpcard"></div></div>
 <div class="leave" id="settings" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="leavecard wide" id="setcard"></div></div>
 <div class="leave" id="welcome" hidden role="dialog" aria-modal="true" aria-label="Welcome to Helios"><div class="leavecard wide" id="welcard"></div></div>
@@ -785,7 +854,8 @@ function render(name){
       O = O || P;
       document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === name)));
       if (building()) O.rise.step = PAGES3.indexOf(name) + 2;
-      cEnter(name); return;
+      if (editing()) cEnter(name); else cLook(name);
+      return;
     }
     document.body.classList.remove('canvas');
     draw(withEdits(name), false); cTools(); }
@@ -1999,8 +2069,8 @@ function personGraph(id, name){
 // ---- How Helios works: shown once on a first visit, and any time from the ⓘ ----
 const GUIDE = [
   ['planets', 'Your sun', 'Your interests, words and roles, around your name.'],
-  ['plus', 'Add', 'Type a word and press Enter, or double-click the paper.'],
-  ['arrange', 'Connect', 'Drag from a word\u2019s dot to another word. \u2715 cuts a line.'],
+  ['edit', 'Edit', 'Tap Edit to add words. Tap Done when you\u2019re finished.'],
+  ['arrange', 'Connect', 'While editing, drag from a word\u2019s dot to another word. \u2715 cuts a line.'],
   ['orbit', 'Orbit', 'Your people. Tap someone to compare.']
 ];
 function openHelp(){
@@ -2086,7 +2156,7 @@ $('#setbtn').addEventListener('click', e => { e.stopPropagation(); if (edit) { r
 [$('#help'), $('#settings')].forEach(p => p.addEventListener('click', e => { if (e.target === p) closePanels(); }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && (!$('#help').hidden || !$('#settings').hidden)) closePanels(); });
 
-document.querySelectorAll('.views button').forEach(b => { const n = { interests: 'planets', adjectives: 'adjectives', identities: 'elements', orbit: 'orbit' }[b.dataset.v]; if (n) b.insertAdjacentHTML('afterbegin', icon(n)); });
+// the page names stand alone: no icons
 // ---- Welcome: the first thing a new visitor sees, and the switch between versions ----
 function openWelcome(){
   const card = $('#welcard'); card.replaceChildren();
@@ -2469,6 +2539,7 @@ function cEnter(page){
 function cTools(){
   const on = cOn(), t = $('#ctools'); if (!t) return;
   t.hidden = !on; $('#vadd').hidden = on; $('#vedit').hidden = on;
+  if (typeof pill === 'function') pill();
   if (!on) return;
   const inp = $('#cin'), one = cv.sel.size === 1 ? [...cv.sel][0] : null, n = one && cMap().nodes.find(x => x.id === one);
   inp.placeholder = n && n.id !== 'me' ? `Add under ${n.label}` : PROMPT[cv.page];
@@ -2764,6 +2835,102 @@ function startBuild(step){
   history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); curHash = h;
   render(page);
 }
+
+// ════ Simple by default: each page is just the map. Editing hides behind one button at the bottom. ════
+let editOn = false, trayOpen = false;
+const editing = () => editOn || building();
+
+// the warm glow around the name: the one thing every page keeps
+function addGlow(cx, cy, lv){
+  const defs = svg.querySelector('defs');
+  if (defs && !defs.querySelector('#sunglow')) defs.insertAdjacentHTML('beforeend', '<radialGradient id="sunglow"><stop offset="0" stop-color="#f59e0b" stop-opacity=".22"/><stop offset=".55" stop-color="#f59e0b" stop-opacity=".08"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>');
+  const r = [0, 130, 180, 250][lv]; if (!r) return;
+  const c = document.createElementNS(NS, 'ellipse');
+  c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('rx', r * 1.5); c.setAttribute('ry', r);
+  c.setAttribute('fill', 'url(#sunglow)'); c.setAttribute('class', 'sunglow lv' + lv);
+  svg.insertBefore(c, defs ? defs.nextSibling : svg.firstChild);
+}
+
+// looking: your map, read-only. Hover or tap a word to light its lines.
+function cLook(page){
+  if (cv.page !== page) { cv.sel.clear(); cv.selEdge = null; }
+  cv.page = page; document.body.classList.remove('canvas'); closeShelf(); closeMenu();
+  const m = mapOf(O.me, page); persist();
+  svg.setAttribute('viewBox', '60 70 1180 830');
+  draw(shaped(m), false);
+  const me = m.nodes.find(n => n.id === 'me'); if (me) addGlow(me.x, me.y, Math.max(1, sunLevel()));
+  { const bb = svg.getBBox(), p = 40, vw = Math.max(bb.width + 2 * p, 1150), vh = Math.max(bb.height + 2 * p, 700), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2; svg.setAttribute('viewBox', `${Math.round(cx - vw / 2)} ${Math.round(cy - vh / 2)} ${Math.round(vw)} ${Math.round(vh)}`); }
+  svg.querySelectorAll('.node').forEach(g => {
+    g.addEventListener('mouseenter', () => { if (!pinned) focus(g.dataset.id); });
+    g.addEventListener('mouseleave', () => { if (!pinned) focus(null); });
+    g.addEventListener('click', e => { const n = byId[g.dataset.id]; if (n.href && e.target.closest('a')) return; e.stopPropagation(); pinned = pinned === g.dataset.id ? null : g.dataset.id; focus(pinned); hintFor(pinned && n.kind !== 'center' ? n.label : null); });
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new Event('click')); } });
+  });
+  setHint(''); cTools(); pill();
+}
+
+// nothing to read until you ask: no page blurb, only who shares a word you tapped
+{ const _hintFor = hintFor; hintFor = function(label){ if (!label && !document.body.classList.contains('canvas')) { setHint(''); return; } _hintFor(label); }; }
+{ const _setHint = setHint; setHint = function(t, s){ _setHint(t, s); const h = $('#vhint'); if (h) h.hidden = !h.textContent.trim(); }; }
+
+// the one button at the bottom: Edit opens the tray, Done closes it
+function pill(){
+  const b = $('#editpill'); if (!b) return;
+  const ownPage = !!(O && O.me && O.people[O.me]) && PAGES3.includes(view) && !orbiting() && !rising() && !document.body.classList.contains('making');
+  const orbitShut = orbiting() && oMode === 'orbit' && !oSel && !(typeof edit !== 'undefined' && edit) && !trayOpen;
+  b.hidden = !((ownPage && !editing()) || orbitShut);
+  $('#cfinish').hidden = !(ownPage && editOn && !building());
+  document.body.classList.toggle('looking', !b.hidden);
+  document.body.classList.toggle('trayshut', orbitShut);
+}
+$('#editpill').addEventListener('click', e => {
+  e.stopPropagation();
+  if (orbiting()) { trayOpen = true; paintOrbit(); return; }
+  editOn = true; pinned = null; render(view);
+});
+$('#cfinish').addEventListener('click', e => { e.stopPropagation(); editOn = false; cv.sel.clear(); cv.selEdge = null; closeEditor && closeEditor(false); closeMenu(); render(view); });
+
+// Orbit: the people only, until the tray is opened; choosing someone still shows what you can do with them
+{ const _orbitTools = orbitTools; orbitTools = function(){
+    _orbitTools();
+    if (orbiting() && oMode === 'orbit' && !oSel && !(typeof edit !== 'undefined' && edit)) {
+      const panel = $('#opanel'); panel.querySelectorAll('.hintline').forEach(x => x.remove());
+      if (trayOpen) $('#orow').append(obtn('Done', () => { trayOpen = false; oPanel = null; paintOrbit(); }, null, true));
+    }
+    pill();
+  };
+}
+// Orbit gets the same glow, and Lindsay's name in her hand
+{ const _paintOrbit = paintOrbit; paintOrbit = function(){
+    _paintOrbit();
+    if (!orbiting() || oMode !== 'orbit') return;
+    const t = svg.querySelector('.node.center text');
+    if (t && t.textContent === 'Lindsay Gould') {
+      const g = t.parentNode, k = .036, x = CX, y = CY - 4;
+      t.remove();
+      const sg = el('g', { class: 'signed', transform: `translate(${(x - SIG.w * k / 2).toFixed(1)} ${y + 12}) scale(${k})` }, g);
+      SIG.layers.forEach(([a, d]) => el('path', { d, 'fill-opacity': a }, sg));
+    }
+    addGlow(CX, CY, 2);
+  };
+}
+// leaving Orbit closes its tray; leaving a page ends editing
+addEventListener('hashchange', () => { trayOpen = false; });
+document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => { trayOpen = false; }, true));
+
+// ════ Home: tap Helios. The name, one line, and a way to start as someone new ════
+function openHome(){
+  const h = $('#home'); h.hidden = false; document.body.classList.add('homeopen');
+  setTimeout(() => { const b = $('#hmine'); if (b) b.focus(); }, 30);
+}
+function closeHome(){ $('#home').hidden = true; document.body.classList.remove('homeopen'); }
+$('#homebtn').addEventListener('click', e => { e.stopPropagation(); if (typeof edit !== 'undefined' && edit) { requestLeave(null); return; } openHome(); });
+$('#hmine').addEventListener('click', e => { e.stopPropagation(); closeHome(); editOn = false; trayOpen = false; if (getMode() === 'fresh') chooseMode('draft'); else { history.replaceState(null, '', location.pathname + location.search); curHash = ''; render('interests'); } });
+$('#hfresh').addEventListener('click', e => { e.stopPropagation(); closeHome(); editOn = false; trayOpen = false; try { localStorage.removeItem(FRESH_KEY); } catch (err) {} chooseMode('fresh', true); });
+$('#hhow').addEventListener('click', e => { e.stopPropagation(); openHelp(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#home').hidden && $('#help').hidden) closeHome(); });
+// "Your sun is up." stays a moment, then the page is quiet again
+{ const _sunUp = sunUp; sunUp = function(){ _sunUp(); setTimeout(() => { if (!document.body.classList.contains('canvas') && $('#vhint').textContent === 'Your sun is up.') setHint(''); }, 6000); }; }
 
 
 // ---- routing: #adjectives, #identities, #orbit, #make ----
