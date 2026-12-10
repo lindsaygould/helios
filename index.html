@@ -571,6 +571,31 @@ body.trayshut.orbiting main{padding-bottom:90px}
   .pill{bottom:24px}
   body.looking main{padding-bottom:70px}
 }
+/* ════════ touching the map ════════ */
+body.trayclosed #ctools,body.trayclosed .shelf{display:none!important}
+body.trayclosed .vtools{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;bottom:84px}
+body.trayclosed #vhint{font-size:13px;color:rgb(var(--ink-600));background:#fff;border:1px solid rgb(var(--line));border-radius:999px;padding:6px 14px;box-shadow:var(--sh-card)}
+body.trayclosed main{padding-bottom:90px}
+body.trayclosed .toast{bottom:84px!important}
+/* the word bar */
+.wbar{position:fixed;z-index:30;display:flex;gap:2px;padding:4px;background:#fff;border:1px solid rgb(var(--line-strong));border-radius:12px;box-shadow:var(--sh-pop);animation:wb-in .16s var(--ease-soft) both}
+.wbar[hidden]{display:none}
+@keyframes wb-in{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+.wb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:500 13px/18px var(--sans);color:var(--ink);padding:6px 10px;border-radius:8px;white-space:nowrap}
+.wb .ic{width:14px;height:14px;margin:0;fill:none;stroke:currentColor;stroke-width:1.3}
+.wb:hover,.wb:focus-visible{background:rgb(var(--ink-100))}
+.wb.on{background:rgb(var(--ink-100))}
+.wb.danger{color:#b42318}
+.wb.danger:hover{background:#fdecea}
+/* retyping a word, right where it is */
+.cedit{width:180px;text-align:center;font:600 14px/20px var(--sans)!important;padding:6px 12px!important;border:1.5px solid var(--ink)!important;border-radius:10px!important;background:#fff!important;box-shadow:var(--sh-pop)!important}
+/* the bin, while you drag a word */
+.bin{position:fixed;left:50%;bottom:26px;z-index:31;display:none;align-items:center;gap:8px;transform:translateX(-50%);font:500 13px/18px var(--sans);color:rgb(var(--ink-600));background:#fff;border:1.5px dashed rgb(var(--ink-300));border-radius:14px;padding:14px 22px;box-shadow:var(--sh-pop);transition:background .15s,color .15s,border-color .15s,transform .15s var(--ease-soft)}
+.bin .ic{width:18px;height:18px;margin:0;fill:none;stroke:currentColor;stroke-width:1.3}
+body.dragword .bin{display:flex;animation:wb-in .18s var(--ease-soft) both}
+.bin.hot{background:#b42318;border-color:#b42318;border-style:solid;color:#fff;transform:translateX(-50%) scale(1.08)}
+body.dragword .pill,body.dragword .vtools,body.dragword .toast{visibility:hidden}
+.node.sel text{fill:var(--ink)!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -854,7 +879,7 @@ function render(name){
       O = O || P;
       document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === name)));
       if (building()) O.rise.step = PAGES3.indexOf(name) + 2;
-      if (editing()) cEnter(name); else cLook(name);
+      cEnter(name);
       return;
     }
     document.body.classList.remove('canvas');
@@ -2068,10 +2093,10 @@ function personGraph(id, name){
 
 // ---- How Helios works: shown once on a first visit, and any time from the ⓘ ----
 const GUIDE = [
-  ['planets', 'Your sun', 'Your interests, words and roles, around your name.'],
-  ['edit', 'Edit', 'Tap Edit to add words. Tap Done when you\u2019re finished.'],
-  ['arrange', 'Connect', 'While editing, drag from a word\u2019s dot to another word. \u2715 cuts a line.'],
-  ['orbit', 'Orbit', 'Your people. Tap someone to compare.']
+  ['plus', 'Add', 'Tap Add, or double-click the paper.'],
+  ['edit', 'Change', 'Click a word to rename it, add under it or delete it.'],
+  ['trash', 'Move', 'Drag a word to move it. Drop it on the bin to delete.'],
+  ['arrange', 'Connect', 'Drag from a word\u2019s dot to another word.']
 ];
 function openHelp(){
   const card = $('#helpcard'); card.replaceChildren();
@@ -2608,7 +2633,7 @@ svg.addEventListener('pointerdown', e => {
     e.preventDefault();
     const id = g.dataset.id, m = cMap();
     const group = cv.sel.has(id) && !e.shiftKey ? [...cv.sel] : [id];
-    cv.drag = { id, shift: e.shiftKey, sx: e.clientX, sy: e.clientY, p0: toSvg(e.clientX, e.clientY), moved: false, group: group.filter(x => x !== 'me'), start: Object.fromEntries(m.nodes.map(n => [n.id, [n.x, n.y]])) };
+    cv.drag = { id, wasOnly: cv.sel.size === 1 && cv.sel.has(id) && performance.now() - (cv.pickedAt || 0) > 420, shift: e.shiftKey, sx: e.clientX, sy: e.clientY, p0: toSvg(e.clientX, e.clientY), moved: false, group: group.filter(x => x !== 'me'), start: Object.fromEntries(m.nodes.map(n => [n.id, [n.x, n.y]])) };
     svg.setPointerCapture(e.pointerId);
   }
 });
@@ -2643,8 +2668,9 @@ svg.addEventListener('pointerup', e => {
     const m = cMap(), before = positions(m);
     relax(m, d.group); hintsDone('move'); persist(); glide(before, 240); announce('Moved'); cHint(); return;
   }
-  // a second tap on the same word: rename it (the map repaints between taps, so dblclick can't be relied on)
+  // a second tap on the same word (or a tap on the word already picked): retype it in place
   const now = performance.now();
+  if (!d.shift && d.wasOnly) { cv.lastTap = null; openEditor('rename', d.id); return; }
   if (!d.shift && cv.lastTap && cv.lastTap.id === d.id && now - cv.lastTap.t < 380) { cv.lastTap = null; cv.sel = new Set([d.id]); cPaint(); openEditor('rename', d.id, e.clientX, e.clientY); return; }
   cv.lastTap = { id: d.id, t: now };
   // a tap: pick it (Shift adds to the pick)
@@ -2724,6 +2750,7 @@ function openEditor(mode, target, cx, cy){
   ed.style.left = Math.round(cx) + 'px'; ed.style.top = Math.round(cy) + 'px';
   ed.hidden = false; ed.focus(); ed.select();
 }
+$('#cedit').addEventListener('blur', () => { if (cv.editing) closeEditor(true); });
 function closeEditor(keep){
   const ed = $('#cedit'), s = cv.editing; if (!s) return; cv.editing = null; ed.hidden = true;
   if (keep) {
@@ -2800,7 +2827,7 @@ document.addEventListener('keydown', e => {
   if ((k === 'Delete' || k === 'Backspace')) { e.preventDefault(); if (cv.selEdge != null) cCut(cv.selEdge); else if (cv.sel.size) cRemove(cv.sel); return; }
   if ((k === 'Enter' || k === 'F2') && one) { e.preventDefault(); openEditor('rename', one); return; }
   if (k.startsWith('Arrow') && cv.sel.size) { e.preventDefault(); const s = e.shiftKey ? 40 : 8; cNudge(k === 'ArrowLeft' ? -s : k === 'ArrowRight' ? s : 0, k === 'ArrowUp' ? -s : k === 'ArrowDown' ? s : 0); return; }
-  if (k === 'Tab' && one) { e.preventDefault(); cTools(); $('#cin').focus(); return; }
+  if (k === 'Tab' && one) { e.preventDefault(); openUnder(one); return; }
   if (cv.selEdge != null && (k === 's' || k === 'S')) { e.preventDefault(); const ed = cMap().edges[cv.selEdge]; if (ed) cKind(cv.selEdge, ed[2] === 'line' ? 'dash' : 'line'); return; }
   if (one) {
     if (k === 'c' || k === 'C') { e.preventDefault(); const ids = cMap().nodes.map(n => n.id).filter(id => id !== one); cv.kb = { from: one, at: ids[0] }; cPaint(); setHint('Arrows pick a word, Enter connects.'); return; }
@@ -2808,7 +2835,10 @@ document.addEventListener('keydown', e => {
   }
   if ((k === 't' || k === 'T') && cv.sel.size) { e.preventDefault(); cTidy(); return; }
   // anything else you type starts a new word (under the picked word, if there is one)
-  if (k.length === 1 && !e.repeat && k !== ' ') { const i = $('#cin'); cTools(); i.focus(); }
+  if (k.length === 1 && !e.repeat && k !== ' ') {
+    if (one) { e.preventDefault(); openEditor('rename', one); const ed = $('#cedit'); ed.value = k; ed.setSelectionRange(1, 1); fitEditor(); return; }
+    openTray(); $('#cin').focus();
+  }
 });
 
 // ---- tray buttons ----
@@ -2836,11 +2866,22 @@ function startBuild(step){
   render(page);
 }
 
-// ════ Simple by default: each page is just the map. Editing hides behind one button at the bottom. ════
-let editOn = false, trayOpen = false;
-const editing = () => editOn || building();
+// ════ Your map is always yours to touch. Nothing sits on the page until you reach for it. ════
+// Click a word: a small bar of actions appears beside it. Click it again, or just type: retype it in place.
+// Drag a word: a bin appears at the bottom; drop it there to delete. Add opens the input along the bottom.
+let trayOpen = false;
+const editing = () => true;
+const ownPage = () => !!(O && O.me && O.people[O.me]) && PAGES3.includes(view) && document.body.classList.contains('canvas') && !orbiting() && !rising() && !document.body.classList.contains('making');
+function openTray(){ trayOpen = true; tray(); }
+function closeTray(){ trayOpen = false; closeShelf(); tray(); }
+function tray(){
+  const own = ownPage(), shut = own && !trayOpen && !building();
+  document.body.classList.toggle('trayclosed', shut);
+  $('#cfinish').hidden = !(own && trayOpen && !building());
+  pill();
+}
 
-// the warm glow around the name: the one thing every page keeps
+// the warm glow around the name: every page keeps it
 function addGlow(cx, cy, lv){
   const defs = svg.querySelector('defs');
   if (defs && !defs.querySelector('#sunglow')) defs.insertAdjacentHTML('beforeend', '<radialGradient id="sunglow"><stop offset="0" stop-color="#f59e0b" stop-opacity=".22"/><stop offset=".55" stop-color="#f59e0b" stop-opacity=".08"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>');
@@ -2851,44 +2892,121 @@ function addGlow(cx, cy, lv){
   svg.insertBefore(c, defs ? defs.nextSibling : svg.firstChild);
 }
 
-// looking: your map, read-only. Hover or tap a word to light its lines.
-function cLook(page){
-  if (cv.page !== page) { cv.sel.clear(); cv.selEdge = null; }
-  cv.page = page; document.body.classList.remove('canvas'); closeShelf(); closeMenu();
-  const m = mapOf(O.me, page); persist();
-  svg.setAttribute('viewBox', '60 70 1180 830');
-  draw(shaped(m), false);
-  const me = m.nodes.find(n => n.id === 'me'); if (me) addGlow(me.x, me.y, Math.max(1, sunLevel()));
-  { const bb = svg.getBBox(), p = 40, vw = Math.max(bb.width + 2 * p, 1150), vh = Math.max(bb.height + 2 * p, 700), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2; svg.setAttribute('viewBox', `${Math.round(cx - vw / 2)} ${Math.round(cy - vh / 2)} ${Math.round(vw)} ${Math.round(vh)}`); }
-  svg.querySelectorAll('.node').forEach(g => {
-    g.addEventListener('mouseenter', () => { if (!pinned) focus(g.dataset.id); });
-    g.addEventListener('mouseleave', () => { if (!pinned) focus(null); });
-    g.addEventListener('click', e => { const n = byId[g.dataset.id]; if (n.href && e.target.closest('a')) return; e.stopPropagation(); pinned = pinned === g.dataset.id ? null : g.dataset.id; focus(pinned); hintFor(pinned && n.kind !== 'center' ? n.label : null); });
-    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.dispatchEvent(new Event('click')); } });
-  });
-  setHint(''); cTools(); pill();
-}
+// with the tray shut, only messages that answer something you just did come through
+const SAYS = ['Already here.', '60 words is the limit for a page.', 'That link doesn’t look right.', 'Your sun is up.'];
+{ const _setHint = setHint; setHint = function(t, s){ _setHint(t, s); const h = $('#vhint'); if (!h) return; const txt = h.textContent.trim(); h.hidden = !txt || (document.body.classList.contains('trayclosed') && !SAYS.includes(txt)); }; }
+{ const _hintFor = hintFor; hintFor = function(label){ if (document.body.classList.contains('trayclosed')) { setHint(''); return; } _hintFor(label); }; }
 
-// nothing to read until you ask: no page blurb, only who shares a word you tapped
-{ const _hintFor = hintFor; hintFor = function(label){ if (!label && !document.body.classList.contains('canvas')) { setHint(''); return; } _hintFor(label); }; }
-{ const _setHint = setHint; setHint = function(t, s){ _setHint(t, s); const h = $('#vhint'); if (h) h.hidden = !h.textContent.trim(); }; }
-
-// the one button at the bottom: Edit opens the tray, Done closes it
+// ---- the one button at the bottom: Add on your pages, Edit in Orbit ----
 function pill(){
   const b = $('#editpill'); if (!b) return;
-  const ownPage = !!(O && O.me && O.people[O.me]) && PAGES3.includes(view) && !orbiting() && !rising() && !document.body.classList.contains('making');
-  const orbitShut = orbiting() && oMode === 'orbit' && !oSel && !(typeof edit !== 'undefined' && edit) && !trayOpen;
-  b.hidden = !((ownPage && !editing()) || orbitShut);
-  $('#cfinish').hidden = !(ownPage && editOn && !building());
-  document.body.classList.toggle('looking', !b.hidden);
+  const own = ownPage(), orbitShut = orbiting() && oMode === 'orbit' && !oSel && !(typeof edit !== 'undefined' && edit) && !trayOpen;
+  b.hidden = !((own && !trayOpen && !building()) || orbitShut);
+  b.querySelector('span').textContent = own ? 'Add' : 'Edit';
+  b.querySelector('svg').innerHTML = own ? ICON.plus : ICON.edit;
+  b.title = own ? 'Add a word' : 'Edit';
   document.body.classList.toggle('trayshut', orbitShut);
 }
 $('#editpill').addEventListener('click', e => {
   e.stopPropagation();
   if (orbiting()) { trayOpen = true; paintOrbit(); return; }
-  editOn = true; pinned = null; render(view);
+  openTray(); cTools(); setTimeout(() => $('#cin').focus(), 30);
 });
-$('#cfinish').addEventListener('click', e => { e.stopPropagation(); editOn = false; cv.sel.clear(); cv.selEdge = null; closeEditor && closeEditor(false); closeMenu(); render(view); });
+$('#cfinish').addEventListener('click', e => { e.stopPropagation(); closeTray(); });
+
+// ---- the word bar: what you can do with the word you picked, right beside it ----
+const wbar = mk('div', { class: 'wbar', id: 'wbar', role: 'toolbar', 'aria-label': 'Word actions', hidden: '' });
+document.body.append(wbar);
+function wbtn(ic, label, fn, cls){
+  const b = mk('button', { class: 'wb' + (cls ? ' ' + cls : ''), type: 'button', title: label, 'aria-label': label });
+  b.insertAdjacentHTML('afterbegin', icon(ic)); b.append(mk('span', {}, label));
+  b.addEventListener('pointerdown', e => e.stopPropagation());
+  b.addEventListener('click', e => { e.stopPropagation(); fn(); });
+  return b;
+}
+ICON.trash = '<path d="M2.5 4h9M5.5 4V2.6h3V4M3.7 4l.6 7.6c.05.5.4.9.9.9h3.6c.5 0 .85-.4.9-.9L10.3 4"/>';
+ICON.link = '<path d="M6 8a2.4 2.4 0 0 0 3.4 0l2-2A2.4 2.4 0 0 0 8 2.6l-.8.8M8 6a2.4 2.4 0 0 0-3.4 0l-2 2A2.4 2.4 0 0 0 6 11.4l.8-.8"/>';
+ICON.solid = '<path d="M2 7h10"/>';
+ICON.dash = '<path d="M2 7h2M6 7h2M10 7h2"/>';
+function openUnder(id){
+  const g = svg.querySelector(`.node[data-id="${id}"]`); if (!g) return;
+  const r = (g.querySelector('text') || g.querySelector('.signed') || g).getBoundingClientRect();
+  cv.sel = new Set([id]); cPaint();
+  openEditor('under', id, r.left + r.width / 2, Math.min(innerHeight - 60, r.bottom + 34));
+  const ed = $('#cedit'); ed.placeholder = PROMPT[cv.page]; fitEditor();
+}
+function fitEditor(){ const ed = $('#cedit'); ed.style.width = Math.max(150, Math.min(320, (Math.max(ed.value.length, ed.placeholder.length * .8) + 3) * 8.6)) + 'px'; }
+$('#cedit').addEventListener('input', fitEditor);
+// rename to nothing deletes the word; "under" adds a new word hanging off the picked one
+{ const _closeEditor = closeEditor; closeEditor = function(keep){
+    const ed = $('#cedit'), s = cv.editing; if (!s) return;
+    if (s.mode === 'under') { cv.editing = null; ed.hidden = true; const v = ed.value; ed.value = ''; if (keep && v.trim()) cAdd(v, s.target); placeBar(); return; }
+    if (s.mode === 'rename' && keep && !ed.value.trim() && s.target !== 'me') { cv.editing = null; ed.hidden = true; ed.value = ''; cRemove([s.target]); return; }
+    _closeEditor(keep); placeBar();
+  };
+}
+{ const _openEditor = openEditor; openEditor = function(mode, target, cx, cy){ _openEditor(mode, target, cx, cy); wbar.hidden = true; document.body.classList.add('typingword'); fitEditor(); }; }
+$('#cedit').addEventListener('blur', () => document.body.classList.remove('typingword'));
+function placeBar(){
+  wbar.hidden = true;
+  if (!ownPage() || cv.drag && cv.drag.moved || cv.link || cv.editing || !$('#cmenu').hidden) return;
+  const m = cMap(); let anchor = null, items = [];
+  if (cv.sel.size === 1) {
+    const id = [...cv.sel][0], n = m.nodes.find(x => x.id === id); if (!n) return;
+    const g = svg.querySelector(`.node[data-id="${id}"]`); if (!g) return;
+    anchor = (g.querySelector('text') || g.querySelector('.signhit') || g).getBoundingClientRect();
+    items.push(wbtn('edit', 'Rename', () => openEditor('rename', id)), wbtn('plus', 'Add', () => openUnder(id)));
+    if (id !== 'me') {
+      const has = (cPerson().links || {})[PAGEKEY[cv.page] + '|' + n.label.toLowerCase()];
+      items.push(wbtn('link', has ? 'Link' : 'Link', () => openEditor('link', id)), wbtn('trash', 'Delete', () => cRemove([id]), 'danger'));
+    }
+  } else if (cv.sel.size > 1) {
+    const rs = [...cv.sel].map(id => svg.querySelector(`.node[data-id="${id}"] text`)).filter(Boolean).map(t => t.getBoundingClientRect());
+    if (!rs.length) return;
+    anchor = { left: Math.min(...rs.map(r => r.left)), right: Math.max(...rs.map(r => r.right)), top: Math.min(...rs.map(r => r.top)), bottom: Math.max(...rs.map(r => r.bottom)) };
+    anchor.width = anchor.right - anchor.left;
+    const ids = [...cv.sel].filter(x => x !== 'me');
+    if (ids.length) items.push(wbtn('trash', `Delete ${ids.length}`, () => cRemove(ids), 'danger'));
+  } else if (cv.selEdge != null && m.edges[cv.selEdge]) {
+    const i = cv.selEdge, p = svg.querySelector(`path.edge[data-i="${i}"]:not(.ghost)`); if (!p) return;
+    const L = p.getTotalLength(), pt = p.getPointAtLength(L / 2), sp = svg.createSVGPoint(); sp.x = pt.x; sp.y = pt.y;
+    const q = sp.matrixTransform(svg.getScreenCTM()); anchor = { left: q.x, width: 0, top: q.y - 14, bottom: q.y + 14 };
+    const kind = m.edges[i][2];
+    items.push(wbtn('solid', 'Solid', () => cKind(i, 'line'), kind === 'line' ? 'on' : ''), wbtn('dash', 'Dashed', () => cKind(i, 'dash'), kind === 'dash' ? 'on' : ''), wbtn('trash', 'Cut', () => cCut(i), 'danger'));
+  }
+  if (!items.length) return;
+  wbar.replaceChildren(...items); wbar.hidden = false;
+  const w = wbar.offsetWidth, h = wbar.offsetHeight, cx = anchor.left + anchor.width / 2;
+  let top = anchor.top - h - 12; if (top < 70) top = anchor.bottom + 12;
+  wbar.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2))) + 'px';
+  wbar.style.top = Math.round(top) + 'px';
+}
+{ const _cPaint = cPaint; cPaint = function(){ _cPaint(); if (cOn()) { tray(); placeBar(); } }; }
+new MutationObserver(() => { if (!wbar.hidden || cv.sel.size || cv.selEdge != null) placeBar(); }).observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
+addEventListener('resize', () => placeBar());
+// the ✕ on a line is now in the bar
+{ const st = document.createElement('style'); st.textContent = '.cutx{display:none}'; document.head.append(st); }
+
+// ---- the bin: drag a word onto it to delete ----
+const bin = mk('div', { class: 'bin', id: 'bin', 'aria-hidden': 'true' });
+bin.insertAdjacentHTML('afterbegin', icon('trash')); bin.append(mk('span', {}, 'Drop to delete'));
+document.body.append(bin);
+const overBin = e => { const r = bin.getBoundingClientRect(); return e.clientX >= r.left - 12 && e.clientX <= r.right + 12 && e.clientY >= r.top - 12 && e.clientY <= r.bottom + 12; };
+addEventListener('pointermove', e => {
+  const on = !!(cv.drag && cv.drag.moved && cv.drag.group.length);
+  document.body.classList.toggle('dragword', on);
+  if (on) { bin.classList.toggle('hot', overBin(e)); wbar.hidden = true; }
+}, true);
+addEventListener('pointerup', e => {
+  const d = cv.drag, hit = overBin(e); document.body.classList.remove('dragword');
+  if (!d || !d.moved || !d.group.length || !hit) { bin.classList.remove('hot'); return; }
+  bin.classList.remove('hot');
+  // put them back where they started, then delete, so Undo returns them to their places
+  const m = cMap(); d.group.forEach(id => { const n = m.nodes.find(x => x.id === id); if (n && d.start[id]) { n.x = d.start[id][0]; n.y = d.start[id][1]; } });
+  cv.drag = null; document.body.classList.remove('movingword'); cv.pickedAt = performance.now();
+  if (cv.undo.length) cv.undo.pop();
+  cRemove(d.group);
+}, true);
 
 // Orbit: the people only, until the tray is opened; choosing someone still shows what you can do with them
 { const _orbitTools = orbitTools; orbitTools = function(){
@@ -2897,6 +3015,7 @@ $('#cfinish').addEventListener('click', e => { e.stopPropagation(); editOn = fal
       const panel = $('#opanel'); panel.querySelectorAll('.hintline').forEach(x => x.remove());
       if (trayOpen) $('#orow').append(obtn('Done', () => { trayOpen = false; oPanel = null; paintOrbit(); }, null, true));
     }
+    wbar.hidden = true; document.body.classList.remove('trayclosed');
     pill();
   };
 }
@@ -2914,23 +3033,23 @@ $('#cfinish').addEventListener('click', e => { e.stopPropagation(); editOn = fal
     addGlow(CX, CY, 2);
   };
 }
-// leaving Orbit closes its tray; leaving a page ends editing
-addEventListener('hashchange', () => { trayOpen = false; });
-document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => { trayOpen = false; }, true));
+addEventListener('hashchange', () => { trayOpen = false; wbar.hidden = true; });
+document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => { trayOpen = false; wbar.hidden = true; }, true));
 
 // ════ Home: tap Helios. The name, one line, and a way to start as someone new ════
 function openHome(){
+  wbar.hidden = true;
   const h = $('#home'); h.hidden = false; document.body.classList.add('homeopen');
   setTimeout(() => { const b = $('#hmine'); if (b) b.focus(); }, 30);
 }
 function closeHome(){ $('#home').hidden = true; document.body.classList.remove('homeopen'); }
 $('#homebtn').addEventListener('click', e => { e.stopPropagation(); if (typeof edit !== 'undefined' && edit) { requestLeave(null); return; } openHome(); });
-$('#hmine').addEventListener('click', e => { e.stopPropagation(); closeHome(); editOn = false; trayOpen = false; if (getMode() === 'fresh') chooseMode('draft'); else { history.replaceState(null, '', location.pathname + location.search); curHash = ''; render('interests'); } });
-$('#hfresh').addEventListener('click', e => { e.stopPropagation(); closeHome(); editOn = false; trayOpen = false; try { localStorage.removeItem(FRESH_KEY); } catch (err) {} chooseMode('fresh', true); });
+$('#hmine').addEventListener('click', e => { e.stopPropagation(); closeHome(); trayOpen = false; if (getMode() === 'fresh') chooseMode('draft'); else { history.replaceState(null, '', location.pathname + location.search); curHash = ''; render('interests'); } });
+$('#hfresh').addEventListener('click', e => { e.stopPropagation(); closeHome(); trayOpen = false; try { localStorage.removeItem(FRESH_KEY); } catch (err) {} chooseMode('fresh', true); });
 $('#hhow').addEventListener('click', e => { e.stopPropagation(); openHelp(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#home').hidden && $('#help').hidden) closeHome(); });
 // "Your sun is up." stays a moment, then the page is quiet again
-{ const _sunUp = sunUp; sunUp = function(){ _sunUp(); setTimeout(() => { if (!document.body.classList.contains('canvas') && $('#vhint').textContent === 'Your sun is up.') setHint(''); }, 6000); }; }
+{ const _sunUp = sunUp; sunUp = function(){ _sunUp(); setTimeout(() => { if ($('#vhint').textContent === 'Your sun is up.') setHint(''); }, 6000); }; }
 
 
 // ---- routing: #adjectives, #identities, #orbit, #make ----
