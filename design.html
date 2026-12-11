@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Design guides · Lindsay Gould</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600&family=Inter:wght@300;400;500&display=swap">
+<style>
+/* The Björn: typewriter mono, ink on paper, bold for names, grey for the rest */
+:root{--paper:#f6f5f1;--deep:#ecebe5;--ink:#1b1b19;--muted:#5f5e58;--rule:#cfcdc5;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--edge:clamp(20px,4vw,56px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--mono);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.micro{font-size:10px;line-height:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:26px var(--edge)}
+.wm{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.wm:hover,.wm:focus-visible{font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:9vh var(--edge) 0}
+h1{margin:0;font-weight:300;font-size:clamp(30px,4.4vw,44px);line-height:1;letter-spacing:.06em;text-transform:uppercase}
+.lead{margin:16px 0 0;font-size:13px;line-height:21px;color:var(--muted)}
+.guides{margin-top:72px;display:grid;gap:64px}
+.guide{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;padding-top:28px;border-top:1px solid var(--rule)}
+.guide h2{margin:0;font-weight:600;font-size:13px;letter-spacing:.02em}
+.guide .desc{margin:8px 0 0;font-size:12.5px;line-height:20px;max-width:46ch}
+.guide .go{display:inline-flex;gap:8px;margin-top:20px;font-size:12px}
+.guide .go span{display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.guide .go:hover,.guide .go:focus-visible{font-weight:600}
+.guide .go:hover span,.guide .go:focus-visible span{transform:translateX(4px)}
+.plate{border:1px solid var(--rule);padding:28px;display:grid;gap:22px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw div{display:grid;gap:6px;font-size:10px;color:var(--muted)}
+.sw i{display:block;width:56px;height:40px;border:1px solid rgba(0,0,0,.08)}
+/* The Björn's plate */
+.bjorn{background:var(--paper)}
+.bjorn .say{font-family:var(--mono);font-weight:300;font-size:22px;letter-spacing:.06em;text-transform:uppercase;line-height:1.2}
+.bjorn .body{font-family:var(--mono);font-size:12px;line-height:19px;color:var(--muted);max-width:46ch}
+.bjorn img.sig{width:min(320px,100%);height:auto;display:block}
+/* The Steve's plate: white, light Inter, the only colour is the pictures */
+.steve{background:#fff;font-family:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif}
+.steve .say{font-weight:300;font-size:24px;line-height:1.25;color:#111;letter-spacing:-.005em}
+.steve .body{font-size:13px;line-height:1.6;color:#707070;max-width:46ch}
+.steve .tiles{display:block;width:100%;height:auto}
+.steve .sw div{font-family:Inter,sans-serif;color:#707070}
+.foot{display:flex;justify-content:flex-end;padding:96px var(--edge) 26px}
+@media (max-width:760px){.guide{grid-template-columns:1fr;gap:24px}.plate{padding:20px}main{padding-top:6vh}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><a class="wm" href="https://lindsaygould-interests.vercel.app">Lindsay Gould</a></header>
+<main>
+  <h1>Design guides</h1>
+  <p class="lead">The two systems Lindsay Gould designs with.</p>
+
+  <div class="guides">
+    <article class="guide">
+      <div>
+        <h2>The Björn</h2>
+        <p class="desc">Her own system, modelled on an indie London city guide. Typewriter mono, ink on paper, and her handwriting.</p>
+        <a class="go" href="https://claude.ai/artifact/BKyiMhU6GvXWFwZYcaMXQ7" target="_blank" rel="noopener">Full guide <span>→</span></a>
+      </div>
+      <div class="plate bjorn" aria-label="A sample of The Björn">
+        <div class="sw">
+          <div><i style="background:#f6f5f1"></i>Paper</div>
+          <div><i style="background:#ecebe5"></i>Deep</div>
+          <div><i style="background:#5f5e58"></i>Muted</div>
+          <div><i style="background:#1b1b19"></i>Ink</div>
+        </div>
+        <div class="say">Say less than needed</div>
+        <p class="body">Captions in third person. A first name under a portrait. Extra detail only when it's quietly good.</p>
+        <img class="sig" src="/sig.svg" alt="Lindsay Gould, in her handwriting">
+      </div>
+    </article>
+
+    <article class="guide">
+      <div>
+        <h2>The Steve</h2>
+        <p class="desc">A white page that steps aside for the pictures. Built for things made of images, like the Alphabet.</p>
+        <a class="go" href="https://claude.ai/artifact/F3Xu9snsfbXpNVm33F4SRN" target="_blank" rel="noopener">Full guide <span>→</span></a>
+      </div>
+      <div class="plate steve" aria-label="A sample of The Steve">
+        <div class="sw">
+          <div><i style="background:#ffffff"></i>Paper</div>
+          <div><i style="background:#a8a8a8"></i>Mute</div>
+          <div><i style="background:#707070"></i>Dim</div>
+          <div><i style="background:#2a2a2a"></i>Ink 2</div>
+          <div><i style="background:#111111"></i>Ink</div>
+        </div>
+        <div class="say">The work is the only colour</div>
+        <p class="body">Every control is a thin grey line on white, and nothing competes with what the person is looking at.</p>
+        <img class="tiles" src="/previews/alphabet-tiles.jpg" alt="Photographed letters spelling ALPHABET, from the Alphabet Goods Project">
+      </div>
+    </article>
+  </div>
+</main>
+<footer class="foot micro">© 2026 Lindsay Gould</footer>
+</body>
+</html>
