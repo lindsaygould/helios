@@ -519,8 +519,13 @@ function kona(g, n, tap){
   if (print.dataset.src !== P.src) { print.querySelector('img').src = P.src; print.dataset.src = P.src; print.querySelector('.pt').textContent = P.title; print.querySelector('.pl').textContent = P.line; }
   const c = g.querySelector('circle').getBoundingClientRect(), x = c.left + c.width / 2, y = c.top + c.height / 2;
   const w = Math.min(240, innerWidth * .56), h = w * P.h / P.w + 58;
-  let left = x + 20; if (left + w > innerWidth - 12) left = x - 20 - w;
-  const top = Math.max(12, Math.min(innerHeight - h - 12, y - h * .58));
+  let left = x + 20, top;
+  if (left + w > innerWidth - 12) left = x - 20 - w;
+  if (left >= 12) top = Math.max(12, Math.min(innerHeight - h - 12, y - h * .58));
+  else { // no room beside the word (a phone): centre it above or below the word
+    left = Math.max(12, Math.min(innerWidth - w - 12, x - w / 2));
+    top = y - h - 24 > 12 ? y - h - 24 : Math.min(innerHeight - h - 12, y + 24);
+  }
   Object.assign(print.style, { width: w + 'px', left: left + 'px', top: top + 'px', transformOrigin: `${x - left}px ${y - top}px` });
   print.hidden = false; requestAnimationFrame(() => print.classList.add('on'));
 }
